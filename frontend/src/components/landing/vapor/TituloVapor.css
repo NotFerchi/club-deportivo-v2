@@ -1,0 +1,46 @@
+/* TituloVapor — canvas del efecto vapor + <h1> accesible. Solo tokens */
+
+.titulo-vapor {
+    position: relative;
+    width: 100%;
+}
+
+.titulo-vapor__lienzo {
+    display: block;
+    width: 100%;
+    height: clamp(120px, 17vw, 250px);
+}
+
+/* El <h1> queda solo para lectores de pantalla mientras el canvas dibuja */
+.titulo-vapor__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.titulo-vapor--sin-canvas .titulo-vapor__lienzo {
+    display: none;
+}
+
+.titulo-vapor--sin-canvas .titulo-vapor__texto {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    color: var(--color-sky);
+    font: var(--font-display-landing);
+    letter-spacing: var(--tracking-display-landing);
+}
+
+@media (max-width: 768px) {
+    .titulo-vapor__lienzo {
+        height: clamp(88px, 26vw, 140px);
+    }
+}

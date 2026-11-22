@@ -1,0 +1,153 @@
+/* HeroVapor — sección 1. Solo tokens de src/styles/tokens.css
+   --hero-p (0 → 1) lo escribe ScrollTrigger mientras se recorre el hero en la versión completa. */
+
+.hero {
+    background: var(--navy-900);
+    color: var(--on-photo-text);
+}
+
+.hero--completo {
+    height: 200vh;
+}
+
+.hero__escena {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.hero--completo .hero__escena {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.hero--ligero .hero__escena {
+    min-height: 100svh;
+    padding: 112px var(--space-16) var(--space-56);
+}
+
+/* Fondo: Micro Slats (completo) u orbes estáticos (ligero / reducido) + velo para el texto */
+.hero__fondo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+}
+
+.hero--ligero .hero__fondo {
+    background: var(--glow-landing-hero);
+}
+
+.hero__fondo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--scrim-landing-hero);
+}
+
+.hero__slats {
+    opacity: 0.4;
+}
+
+/* Gráfica del atleta: imagen plana mientras carga three.js; luego el objeto 3D */
+.hero__atleta {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.hero__atleta-plano {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: auto;
+    height: 56vh;
+    opacity: 0.07;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.8s var(--ease-out-landing);
+}
+
+.hero__atleta-plano--oculto {
+    opacity: 0;
+}
+
+.hero__atleta-3d {
+    position: absolute;
+    inset: 0;
+    opacity: calc(0.06 + var(--hero-p, 0) * 1.8);
+    transform: scale(calc(1 + var(--hero-p, 0) * 0.06));
+    animation: hero-aparecer 1.2s var(--ease-out-landing);
+}
+
+@keyframes hero-aparecer {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Contenido: se va hacia arriba y se desvanece al empezar a bajar */
+.hero__contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-24);
+    width: min(1200px, 100%);
+    padding: 0 var(--space-24);
+    text-align: center;
+    opacity: calc(1 - var(--hero-p, 0) * 2.6);
+    transform: translateY(calc(var(--hero-p, 0) * -160px));
+}
+
+.hero--avanzado .hero__contenido {
+    visibility: hidden;
+}
+
+.hero__titulo {
+    margin: 0;
+    color: var(--color-sky);
+    font: var(--font-display-landing);
+    letter-spacing: var(--tracking-display-landing);
+}
+
+.hero__verbos {
+    margin: 0;
+    color: var(--on-photo-text-soft);
+    font: var(--font-heading-h3);
+    font-weight: 500;
+}
+
+.hero__subtitulo {
+    max-width: 38ch;
+    margin: 0;
+    color: var(--on-photo-text-soft);
+    font: var(--font-lead-landing);
+}
+
+.hero__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-12);
+}
+
+@media (max-width: 768px) {
+    .hero__atleta-plano {
+        width: 120%;
+        height: auto;
+    }
+
+    .hero__contenido {
+        padding: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero__atleta-plano,
+    .hero__atleta-3d {
+        transition: none;
+        animation: none;
+    }
+}

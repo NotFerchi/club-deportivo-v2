@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Stack, Text } from '../components/ui'
 import { DemoModal } from '../components/landing/DemoModal'
+import { HeroVapor } from '../components/landing/HeroVapor'
 import { LandingNav } from '../components/landing/LandingNav'
 import { usePreferenciasLanding } from '../components/landing/hooks/usePreferenciasLanding'
 import { useDocumentoLanding, useScrollSuave } from '../components/landing/scroll/scrollSuave'
@@ -13,7 +13,7 @@ import '../components/landing/Landing.css'
  */
 function Home() {
   const navigate = useNavigate()
-  const { completo } = usePreferenciasLanding()
+  const { reducido, completo } = usePreferenciasLanding()
   const [demoAbierta, setDemoAbierta] = useState(false)
 
   useDocumentoLanding(demoAbierta)
@@ -26,12 +26,7 @@ function Home() {
     <div className="landing">
       <LandingNav onIniciarSesion={iniciarSesion} />
       <main id="contenido">
-        <section className="landing-seccion" id="inicio" tabIndex={-1}>
-          <Stack gap={16}>
-            <Text variant="title">Athlety</Text>
-            <Button variant="soft" onClick={abrirDemo}>Agenda una demo</Button>
-          </Stack>
-        </section>
+        <HeroVapor reducido={reducido} completo={completo} onAgendarDemo={abrirDemo} />
       </main>
 
       <DemoModal isOpen={demoAbierta} onClose={() => setDemoAbierta(false)} />

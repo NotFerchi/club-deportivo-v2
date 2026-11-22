@@ -206,6 +206,10 @@
     /* pastilla de navegación: blanco encima ≥ 6:1 sobre navy y sobre #F2F3F5 */
     --glass-nav-bg: rgb(15 33 70 / 0.72);
     --glass-nav-blur: blur(20px) saturate(160%);
+    /* velo del hero: calma el centro (texto) y deja ver las láminas en los bordes */
+    /* brillo de fondo del hero sin Micro Slats (celular / movimiento reducido) */
+    --glow-landing-hero: radial-gradient(ellipse 90% 55% at 50% 100%, rgb(125 211 252 / 0.22) 0%, rgb(14 165 233 / 0.08) 45%, transparent 75%);
+    --scrim-landing-hero: radial-gradient(ellipse 55% 45% at 50% 46%, rgb(15 33 70 / 0.85) 0%, rgb(15 33 70 / 0.4) 60%, transparent 100%);
 
     /* ─── SOBRE FOTO (login, héroes con imagen) ─────────────────── */
     /* Velos navy para que el texto blanco tenga contraste sobre cualquier foto */

@@ -199,6 +199,14 @@
     --glass-dark-blur: blur(12px);
     --glass-dark-border: 1px solid rgb(255 255 255 / 0.25);
 
+    /* vidrio de la landing (SC-05) */
+    /* sobre navy: superficie apenas visible y borde de 1 px */
+    --glass-navy-bg: rgb(255 255 255 / 0.06);
+    --glass-navy-border: 1px solid rgb(255 255 255 / 0.14);
+    /* pastilla de navegación: blanco encima ≥ 6:1 sobre navy y sobre #F2F3F5 */
+    --glass-nav-bg: rgb(15 33 70 / 0.72);
+    --glass-nav-blur: blur(20px) saturate(160%);
+
     /* ─── SOBRE FOTO (login, héroes con imagen) ─────────────────── */
     /* Velos navy para que el texto blanco tenga contraste sobre cualquier foto */
     --scrim-photo-side: linear-gradient(90deg, rgb(15 33 70 / 0.72) 0%, rgb(15 33 70 / 0.35) 45%, rgb(15 33 70 / 0.15) 100%);
@@ -277,4 +285,13 @@
     --tracking-heading-h1: -1px;
     --tracking-heading-h2: -0.5px;
     --tracking-overline: 0.5px;
+
+    /* Landing (SC-05): títulos editoriales; la presencia la da el tamaño, no el peso */
+    --font-display-landing: 500 clamp(56px, 11vw, 160px)/0.95 var(--font-sans);
+    --font-display-landing-md: 500 clamp(40px, 7vw, 96px)/1 var(--font-sans);
+    --font-lead-landing: 400 clamp(17px, 1.5vw, 21px)/1.55 var(--font-sans);
+    --tracking-display-landing: -0.04em;
+
+    /* ─── MOVIMIENTO ─────────────────────────────────────────── */
+    --ease-out-landing: cubic-bezier(0.22, 1, 0.36, 1);
 }

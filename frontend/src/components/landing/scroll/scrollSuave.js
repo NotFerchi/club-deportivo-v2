@@ -35,7 +35,8 @@ export function useScrollSuave(activo) {
 
     cargarMotorScroll().then(({ gsap, ScrollTrigger, Lenis }) => {
       if (cancelado) return;
-      const lenis = new Lenis({ anchors: { offset: DESPLAZAMIENTO_NAV }, autoRaf: false });
+      // Sin `anchors`: los enlaces de la nav llaman a irASeccion, que además mueve el foco.
+      const lenis = new Lenis({ autoRaf: false });
       lenisActivo = lenis;
       lenis.on('scroll', ScrollTrigger.update);
       const tick = (segundos) => lenis.raf(segundos * 1000);

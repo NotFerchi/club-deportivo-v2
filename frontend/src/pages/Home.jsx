@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Stack, Text } from '../components/ui'
 import { DemoModal } from '../components/landing/DemoModal'
+import { LandingNav } from '../components/landing/LandingNav'
 import { usePreferenciasLanding } from '../components/landing/hooks/usePreferenciasLanding'
 import { useDocumentoLanding, useScrollSuave } from '../components/landing/scroll/scrollSuave'
 import '../components/landing/Landing.css'
@@ -23,14 +24,12 @@ function Home() {
 
   return (
     <div className="landing">
+      <LandingNav onIniciarSesion={iniciarSesion} />
       <main id="contenido">
         <section className="landing-seccion" id="inicio" tabIndex={-1}>
           <Stack gap={16}>
             <Text variant="title">Athlety</Text>
-            <Stack direction="row" gap={12}>
-              <Button variant="soft" onClick={abrirDemo}>Agenda una demo</Button>
-              <Button variant="secondary" onClick={iniciarSesion}>Iniciar sesión</Button>
-            </Stack>
+            <Button variant="soft" onClick={abrirDemo}>Agenda una demo</Button>
           </Stack>
         </section>
       </main>

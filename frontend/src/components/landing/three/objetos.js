@@ -7,7 +7,6 @@ import {
   BufferGeometry,
   CanvasTexture,
   CatmullRomCurve3,
-  CircleGeometry,
   Color,
   CylinderGeometry,
   DoubleSide,
@@ -23,9 +22,12 @@ import {
   SRGBColorSpace,
   TorusGeometry,
   TubeGeometry,
+  Vector2,
   Vector3,
 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { leerToken } from '../leerToken';
+import { alturaCarbono, alturaFelpa, alturaMate, alturaPoro, grisCarbono, normalDesdeAltura, grisDesde } from './texturas';
 import { degradar } from './vidrio';
 
 const color = (token, respaldo) => new Color(leerToken(token, respaldo));
@@ -44,11 +46,22 @@ const paleta = () => ({
 const plastico = (c, extra = {}) =>
   new MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2, ...extra });
 
-const cromo = (c) => new MeshPhysicalMaterial({ color: c, metalness: 1, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.5 });
+/** Metal cepillado: anisotropía a lo largo de la pieza. */
+const cepillado = (c) =>
+  new MeshPhysicalMaterial({ color: c, metalness: 1, roughness: 0.32, anisotropy: 0.85, anisotropyRotation: Math.PI / 2, envMapIntensity: 1.4 });
 
-/** Metal pintado con degradado por vértice. */
-const metalDegradado = () =>
-  new MeshPhysicalMaterial({ vertexColors: true, metalness: 0.75, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.3 });
+/** Fibra de carbono con el color del área (degradado por vértice) y barniz encima. */
+const fibraCarbono = () =>
+  new MeshPhysicalMaterial({
+    vertexColors: true,
+    map: grisDesde(128, grisCarbono, 6, 1, true),
+    normalMap: normalDesdeAltura(128, alturaCarbono, 1.6, 6, 1),
+    metalness: 0.55,
+    roughness: 0.35,
+    clearcoat: 1,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 1.2,
+  });
 
 function texturaCanvas(ancho, alto, dibujar) {
   const lienzo = document.createElement('canvas');
@@ -68,19 +81,34 @@ export function liberar(objeto) {
     hijo.geometry.dispose();
     const materiales = Array.isArray(hijo.material) ? hijo.material : [hijo.material];
     for (const m of materiales) {
-      m.map?.dispose();
-      m.bumpMap?.dispose();
+      for (const mapa of ['map', 'bumpMap', 'normalMap', 'roughnessMap']) m[mapa]?.dispose();
       m.dispose();
     }
   });
 }
 
-/* ── Raqueta de tenis: marco metálico azul → cian (reservas) ──── */
+/** Cuerdas con relieve: cilindros finos dentro del aro elíptico, fusionados en una sola malla. */
+function geometriaCuerdas(rx, ry, cy, paso = 0.085, radio = 0.009) {
+  const piezas = [];
+  for (let x = -rx + paso; x < rx; x += paso) {
+    const largo = 2 * ry * Math.sqrt(Math.max(0, 1 - (x / rx) ** 2));
+    piezas.push(new CylinderGeometry(radio, radio, largo, 5).translate(x, cy, 0.004));
+  }
+  for (let y = -ry + paso; y < ry; y += paso) {
+    const largo = 2 * rx * Math.sqrt(Math.max(0, 1 - (y / ry) ** 2));
+    piezas.push(new CylinderGeometry(radio, radio, largo, 5).rotateZ(Math.PI / 2).translate(0, cy + y, -0.004));
+  }
+  const unidas = mergeGeometries(piezas);
+  for (const p of piezas) p.dispose();
+  return unidas;
+}
+
+/* ── Raqueta de tenis: fibra de carbono azul → cian (reservas) ── */
 export function crearRaqueta() {
   const c = paleta();
   const g = new Group();
   const [desde, hasta] = c.reservas;
-  const marco = metalDegradado();
+  const marco = fibraCarbono();
 
   const puntosAro = Array.from({ length: 64 }, (_, i) => {
     const a = (i / 64) * Math.PI * 2;
@@ -112,35 +140,16 @@ export function crearRaqueta() {
   grip.position.y = -1.42;
   g.add(grip);
 
-  // Cuerdas: rejilla blanca translúcida
-  const cuerdas = texturaCanvas(256, 256, (ctx, w, h) => {
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.lineWidth = 2;
-    for (let i = 8; i < w; i += 15) {
-      ctx.beginPath();
-      ctx.moveTo(i, 0);
-      ctx.lineTo(i, h);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, i);
-      ctx.lineTo(w, i);
-      ctx.stroke();
-    }
-  });
-  const red = new Mesh(
-    new CircleGeometry(1, 48).scale(0.76, 0.98, 1),
-    new MeshStandardMaterial({ map: cuerdas, transparent: true, alphaTest: 0.3, side: DoubleSide, roughness: 0.5 }),
-  );
-  red.position.y = 0.95;
-  g.add(red);
+  // Cuerdas con relieve real (geometría), blancas satinadas
+  g.add(new Mesh(geometriaCuerdas(0.74, 0.96, 0.95), plastico(c.blanco, { roughness: 0.45, clearcoat: 0.3 })));
   return g;
 }
 
-/* ── Palo de golf: cabeza y vara cromadas, con su pelota ──────── */
+/* ── Palo de golf: metal cepillado, con su pelota ─────────────── */
 export function crearPaloGolf() {
   const c = paleta();
   const g = new Group();
-  const acero = cromo(c.plata);
+  const acero = cepillado(c.plata);
 
   g.add(new Mesh(new CylinderGeometry(0.03, 0.038, 3.2, 12), acero));
   const grip = new Mesh(new CylinderGeometry(0.06, 0.055, 0.85, 16), plastico(c.navy, { roughness: 0.8, clearcoat: 0 }));
@@ -194,8 +203,16 @@ export function crearPelotaTenis() {
   g.add(
     new Mesh(
       degradar(new SphereGeometry(radio, 64, 48), desde, hasta, 'y'),
-      // Felpa: mate, con sheen claro en los bordes
-      new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.95, sheen: 1, sheenColor: hasta, sheenRoughness: 0.5 }),
+      // Felpa: mate, sheen claro en los bordes y fibras con ruido (normal map)
+      new MeshPhysicalMaterial({
+        vertexColors: true,
+        roughness: 0.95,
+        sheen: 1,
+        sheenColor: hasta,
+        sheenRoughness: 0.45,
+        normalMap: normalDesdeAltura(256, alturaFelpa, 2.2, 4, 2),
+        normalScale: new Vector2(0.6, 0.6),
+      }),
     ),
   );
   const a = 0.75;
@@ -241,6 +258,21 @@ export function crearGallito() {
       ctx.fill();
     }
     ctx.strokeStyle = 'rgba(15, 33, 70, 0.18)';
+    // Barbas de cada pluma: trazos finos diagonales desde el raquis
+    ctx.strokeStyle = 'rgba(15, 33, 70, 0.07)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < n; i++) {
+      const cx = (i + 0.5) * ancho;
+      for (let y = 40; y < h; y += 5) {
+        for (const lado of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(cx, y);
+          ctx.lineTo(cx + lado * ancho * 0.45, y - 10);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.strokeStyle = 'rgba(15, 33, 70, 0.18)';
     ctx.lineWidth = 3;
     for (let i = 0; i < n; i++) {
       ctx.beginPath();
@@ -251,7 +283,8 @@ export function crearGallito() {
   });
   const falda = new Mesh(
     new CylinderGeometry(0.62, 0.22, 1.0, 48, 1, true),
-    new MeshStandardMaterial({ map: plumas, transparent: true, alphaTest: 0.4, side: DoubleSide, roughness: 0.6 }),
+    // Plumas con algo de transmisión: dejan pasar la luz como pluma real
+    new MeshPhysicalMaterial({ map: plumas, alphaTest: 0.4, side: DoubleSide, roughness: 0.6, transmission: 0.35, thickness: 0.05 }),
   );
   falda.position.y = 0.64;
   g.add(falda);
@@ -340,6 +373,13 @@ function geometriaBalon(radio, colorParche, colorBase, nivel = 4, separacion = 0
   geo.setAttribute('position', new Float32BufferAttribute(posiciones, 3));
   geo.setAttribute('color', new Float32BufferAttribute(colores, 3));
   geo.setAttribute('normal', new Float32BufferAttribute(posiciones.map((n) => n / radio), 3));
+  // UV esféricas para el poro del cuero (normal map)
+  const uv = [];
+  for (let i = 0; i < posiciones.length; i += 3) {
+    const [x, y, z] = [posiciones[i] / radio, posiciones[i + 1] / radio, posiciones[i + 2] / radio];
+    uv.push(0.5 + Math.atan2(z, x) / (2 * Math.PI), 0.5 + Math.asin(Math.max(-1, Math.min(1, y))) / Math.PI);
+  }
+  geo.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   return geo;
 }
 
@@ -349,8 +389,21 @@ export function crearBalon() {
   const radio = 0.95;
   const [desde, hasta] = c.torneos;
   const geo = geometriaBalon(radio, (destino, t) => destino.copy(desde).lerp(hasta, t), c.blanco);
-  g.add(new Mesh(geo, new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.45, clearcoat: 0.45, clearcoatRoughness: 0.2 })));
-  // Esfera interior oscura: se ve en las uniones como costura
+  // Cuero con poro fino (normal map); las uniones quedan hundidas sobre la esfera interior
+  g.add(
+    new Mesh(
+      geo,
+      new MeshPhysicalMaterial({
+        vertexColors: true,
+        roughness: 0.5,
+        clearcoat: 0.45,
+        clearcoatRoughness: 0.25,
+        normalMap: normalDesdeAltura(256, alturaPoro, 1.4, 8, 4),
+        normalScale: new Vector2(0.35, 0.35),
+      }),
+    ),
+  );
+  // Esfera interior oscura: se ve en las uniones como costura hundida
   g.add(new Mesh(new SphereGeometry(radio * 0.985, 48, 32), new MeshStandardMaterial({ color: c.navy, roughness: 0.8 })));
   return g;
 }
@@ -382,7 +435,8 @@ export function crearPala() {
   const cara = new Mesh(
     new ExtrudeGeometry(forma, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 24 }),
     [
-      plastico(c.navy, { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }),
+      // Cara mate rugosa
+      new MeshPhysicalMaterial({ color: c.navy, roughness: 0.85, normalMap: normalDesdeAltura(256, alturaMate, 1.8, 3, 3), normalScale: new Vector2(0.5, 0.5) }),
       new MeshPhysicalMaterial({ color: c.celeste, emissive: c.celeste, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.15, clearcoat: 1 }),
     ],
   );

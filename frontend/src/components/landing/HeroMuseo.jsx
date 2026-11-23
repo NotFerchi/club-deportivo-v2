@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import { ChevronDown } from 'lucide-react';
 import imagenEscritorio from '../../assets/img/landing/hero-museo-escritorio.webp';
 import imagenMovil from '../../assets/img/landing/hero-museo-movil.webp';
-import { Button } from '../ui';
+import { Badge, Button } from '../ui';
 import { esRenderPorSoftware } from './hooks/renderPorSoftware';
 import { useEnVista } from './hooks/useEnVista';
 import { cargarMotorScroll, irASeccion } from './scroll/scrollSuave';
@@ -11,6 +11,10 @@ import './HeroMuseo.css';
 // Se carga aparte: la primera pintura del hero no espera a three.js. El fondo (degradado,
 // foco y olas de mosaico) se dibuja dentro de la escena para que el postproceso conserve el color.
 const EscenaMuseo = lazy(() => import('./three/EscenaMuseo'));
+
+/** Distancia del tooltip al cursor y margen mínimo con el borde del viewport (px). */
+const SEPARACION_TOOLTIP = 18;
+const MARGEN_TOOLTIP = 8;
 
 /** Avance del scroll en el que el hero ya quedó cubierto por la pantalla 2. */
 const UMBRAL_CUBIERTO = 0.995;
@@ -23,7 +27,7 @@ const UMBRAL_CUBIERTO = 0.995;
  *   completo - escena 3D cromada con olas de mosaico y postproceso (si la GPU no es por software)
  *   ligero / reducido / render por software - imagen estática de la misma composición
  */
-export function HeroMuseo({ reducido, completo, onAgendarDemo }) {
+export function HeroMuseo({ reducido, completo, onAgendarDemo, onIniciarSesion }) {
   const seccionRef = useRef(null);
   const tooltipRef = useRef(null);
   const progresoRef = useRef(0);
@@ -73,13 +77,26 @@ export function HeroMuseo({ reducido, completo, onAgendarDemo }) {
     };
   }, [completo]);
 
-  // Tooltip: sigue al cursor sin re-renderizar (transform directo).
+  // Tooltip: sigue al cursor sin re-renderizar (transform directo). Si no cabe a la derecha o
+  // abajo del cursor, se voltea al otro lado: siempre queda dentro del viewport.
   const alMoverCursor = (e) => {
     const tooltip = tooltipRef.current;
     const seccion = seccionRef.current;
     if (!tooltip || !seccion) return;
     const rect = seccion.getBoundingClientRect();
-    tooltip.style.transform = `translate3d(${e.clientX - rect.left + 18}px, ${e.clientY - rect.top + 18}px, 0)`;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const ancho = tooltip.offsetWidth;
+    const alto = tooltip.offsetHeight;
+    const limiteX = Math.min(rect.width, window.innerWidth) - MARGEN_TOOLTIP;
+    const limiteY = Math.min(rect.height, window.innerHeight) - MARGEN_TOOLTIP;
+    let tx = x + SEPARACION_TOOLTIP;
+    let ty = y + SEPARACION_TOOLTIP;
+    if (tx + ancho > limiteX) tx = x - SEPARACION_TOOLTIP - ancho;
+    if (ty + alto > limiteY) ty = y - SEPARACION_TOOLTIP - alto;
+    tx = Math.max(MARGEN_TOOLTIP, Math.min(tx, limiteX - ancho));
+    ty = Math.max(MARGEN_TOOLTIP, Math.min(ty, limiteY - alto));
+    tooltip.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
   };
   const alEntrar = useCallback((texto) => setEtiqueta(texto), []);
   const alSalir = useCallback((texto) => setEtiqueta((actual) => (actual === texto ? '' : actual)), []);
@@ -125,10 +142,16 @@ export function HeroMuseo({ reducido, completo, onAgendarDemo }) {
       )}
 
       <div className="hero-museo__texto">
+        <Badge variant="ice">Para clubes deportivos y canchas</Badge>
         <h1 id="hero-titulo" className="hero-museo__titulo">
-          <span className="landing-sr">Athlety: </span>La plataforma para clubes y canchas
+          <span className="landing-sr">Athlety: </span>La plataforma para{' '}
+          <span className="hero-museo__destacado">clubes y canchas</span>
         </h1>
-        <Button variant="soft" onClick={onAgendarDemo}>Agenda una demo</Button>
+        <p className="hero-museo__subtitulo">Reservas, accesos, socios y torneos en un solo lugar.</p>
+        <div className="hero-museo__acciones">
+          <Button variant="sky" onClick={onAgendarDemo}>Agenda una demo</Button>
+          <Button variant="glass" onClick={onIniciarSesion}>Iniciar sesión</Button>
+        </div>
       </div>
 
       {escena3D && (
@@ -138,8 +161,8 @@ export function HeroMuseo({ reducido, completo, onAgendarDemo }) {
       )}
 
       <button type="button" className="hero-museo__desliza" onClick={() => irASeccion('experiencia')}>
-        <ChevronDown className="hero-museo__chevron" size={22} aria-hidden="true" />
         Desliza para descubrir Athlety
+        <ChevronDown className="hero-museo__chevron" size={16} aria-hidden="true" />
       </button>
     </section>
   );

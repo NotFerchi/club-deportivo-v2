@@ -19,14 +19,15 @@ export function Entorno() {
 }
 
 /**
- * Plata cromada: metal pulido que refleja el entorno; el brillo recorre la pieza al rotar.
+ * Plata cromada: metal satinado (roughness 0.28) que refleja el entorno; el brillo recorre la
+ * pieza al rotar sin destellos duros.
  * `transparent` permite bajar la opacidad (p. ej. al alejarse con el scroll).
  */
 export function crearMaterialCromo() {
   return new MeshPhysicalMaterial({
     color: new Color(leerToken('--slate-200', '#e2e8f0')),
     metalness: 1,
-    roughness: 0.15,
+    roughness: 0.28,
     clearcoat: 1,
     clearcoatRoughness: 0.08,
     envMapIntensity: 2.4,

@@ -57,6 +57,16 @@
     background: var(--color-sky);
 }
 
+/* sky — celeste sólido (llamada principal sobre fondos oscuros): texto navy (≈9.6:1) */
+.ui-button--sky {
+    background: var(--color-sky);
+    color: var(--color-brand-navy);
+}
+
+.ui-button--sky:hover:not(:disabled) {
+    background: var(--color-ice);
+}
+
 /* glass — vidrio con borde, para fondos oscuros (navy, fotos, degradados): texto blanco */
 .ui-button--glass {
     background: var(--glass-navy-bg);

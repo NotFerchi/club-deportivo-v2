@@ -25,7 +25,12 @@ function Home() {
     <div className="landing">
       <LandingNav onIniciarSesion={iniciarSesion} />
       <main id="contenido">
-        <HeroMuseo reducido={reducido} completo={completo} onAgendarDemo={() => setDemoAbierta(true)} />
+        <HeroMuseo
+          reducido={reducido}
+          completo={completo}
+          onAgendarDemo={() => setDemoAbierta(true)}
+          onIniciarSesion={iniciarSesion}
+        />
         {/* Pantalla 2 "En la mano": llega en el siguiente commit. Por ahora solo cubre al hero
             (cortina) para poder revisar la dispersión de los objetos. */}
         <section id="experiencia" tabIndex={-1} aria-label="La experiencia del socio" className="landing-seccion landing-cortina landing-provisional" />

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Color, MathUtils, Vector2 } from 'three';
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
@@ -7,21 +7,28 @@ import { FilmPass } from 'three/examples/jsm/postprocessing/FilmPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import svgLogo from '../../../assets/brand/athlety-principal-A-simbolo-blanco.svg?raw';
 import { GLSL_MOSAICO } from '../fondo/shaderMosaico';
 import { leerToken } from '../leerToken';
 import { extruirSvg } from './extruirSvg';
+import { MODELOS_GLB, cargarGLB } from './modelosGlb';
 import { crearBalon, crearGallito, crearPala, crearPaloGolf, crearPelotaTenis, crearRaqueta, liberar } from './objetos';
 import { Entorno, crearMaterialCromo } from './vidrio';
 
 const GRADOS_10 = MathUtils.degToRad(10);
+
+// Luces de área suaves (softbox) en vez de luces puntuales: reflejos amplios, sin destellos duros
+RectAreaLightUniformsLib.init();
 const DISTANCIA_CAMARA = 12;
 
 /**
  * Postproceso (solo escritorio). Si cuesta muchos FPS se apaga primero el desenfoque y
  * luego el grano; el bloom se queda.
- * Medido en AMD Radeon integrada (D3D11): con desenfoque, 1920×1080 a 2x bajó a 42 FPS;
- * sin él, 60 FPS en 1440×900 y 1920×1080 a 1x y 2x. Por eso el desenfoque va apagado.
+ * Medido en AMD Radeon integrada (D3D11): con desenfoque, 1920×1080 a 2x bajó a 42 FPS, por eso
+ * va apagado. Con luces de área y texturas, a 2x bajó a 37 FPS; quitar el grano solo subió a 39, así
+ * que el ajuste fue el dpr (máx. 1.5 + calidad adaptativa) y la transmisión a media resolución:
+ * 60 FPS en 1440×900 y 1920×1080 a 1x y 2x, con grano.
  */
 export const POSTPROCESO = { bloom: true, desenfoque: false, grano: true };
 
@@ -60,9 +67,9 @@ function Logo({ progresoRef }) {
   const malla = useRef(null);
   const { width, height } = useThree((estado) => estado.size);
   const proporcion = width / height;
-  const escalaBase = proporcion < 1 ? Math.min(0.62, proporcion) : MathUtils.clamp(proporcion / 1.3, 0.7, 1);
-  // Arriba del centro: debajo va el titular y el botón
-  const alturaBase = proporcion < 1 ? 0.95 : 0.6;
+  const escalaBase = proporcion < 1 ? Math.min(0.58, proporcion) : MathUtils.clamp(proporcion / 1.3, 0.7, 1) * 0.8;
+  // Arriba del centro: debajo van chip, titular, subtítulo y botones
+  const alturaBase = proporcion < 1 ? 1.35 : 1.1;
   const geometria = useMemo(() => extruirSvg(svgLogo, { alto: 2.5, profundidad: 0.4 }), []);
   const material = useMemo(() => crearMaterialCromo(), []);
   useEffect(
@@ -103,6 +110,26 @@ function Objeto({ def, progresoRef, alEntrar, alSalir }) {
   const contenido = useMemo(() => def.crear(), [def]);
   useEffect(() => () => liberar(contenido), [contenido]);
 
+  // Opcional: si hay un GLB configurado para este objeto (modelosGlb.js), reemplaza al procedural
+  const [modelo, setModelo] = useState(null);
+  useEffect(() => {
+    const url = MODELOS_GLB[def.id];
+    if (!url) return undefined;
+    let vigente = true;
+    let cargado = null;
+    cargarGLB(url)
+      .then((escena) => {
+        cargado = escena;
+        if (vigente) setModelo(escena);
+        else liberar(escena);
+      })
+      .catch(() => {}); // si falla, se queda el procedural
+    return () => {
+      vigente = false;
+      if (cargado) liberar(cargado);
+    };
+  }, [def.id]);
+
   useFrame((estado, delta) => {
     const g = grupo.current;
     if (!g) return;
@@ -132,10 +159,13 @@ function Objeto({ def, progresoRef, alEntrar, alSalir }) {
       }}
       onPointerOut={() => alSalir(def.etiqueta)}
     >
-      <primitive object={contenido} />
+      <primitive object={modelo ?? contenido} />
     </group>
   );
 }
+
+/** Tiles del mosaico (px CSS). */
+const TAM_MOSAICO = 5.5;
 
 const VERTICE_FONDO = /* glsl */ `
 void main() { gl_Position = vec4(position.xy, 1.0, 1.0); }
@@ -153,7 +183,10 @@ void main() {
   vec3 fondo = mix(uNavy, uProfundo, uv.y);
   vec2 d = (uv - uCentroFoco) * vec2(uRes.x / uRes.y, 1.0);
   fondo += uFoco * exp(-dot(d, d) / 0.08) * 0.32;
-  vec4 m = mosaico(gl_FragCoord.xy);
+  // Viñeta: el mosaico se apaga hacia los bordes y el fondo se oscurece un poco
+  float vineta = 1.0 - smoothstep(0.45, 0.95, length((uv - 0.5) * vec2(uRes.x / uRes.y, 1.0)));
+  fondo *= mix(0.75, 1.0, vineta);
+  vec4 m = mosaico(gl_FragCoord.xy) * vineta;
   gl_FragColor = vec4(fondo * (1.0 - m.a) + m.rgb, 1.0);
 }
 `;
@@ -168,8 +201,8 @@ function FondoMuseo({ centroFocoY }) {
       uRes: { value: new Vector2(1, 1) },
       uRaton: { value: new Vector2(-9999, -9999) },
       uTiempo: { value: 0 },
-      uCelda: { value: 14 },
-      uOpacidad: { value: 0.24 },
+      uCelda: { value: TAM_MOSAICO },
+      uOpacidad: { value: 0.16 },
       uRadioRaton: { value: 140 },
       uBase: { value: new Color(leerToken('--sky-500', '#0ea5e9')) },
       uCresta: { value: new Color(leerToken('--sky-300', '#7dd3fc')) },
@@ -189,7 +222,7 @@ function FondoMuseo({ centroFocoY }) {
     const ancho = estado.size.width * dpr;
     const alto = estado.size.height * dpr;
     u.uRes.value.set(ancho, alto);
-    u.uCelda.value = 14 * dpr;
+    u.uCelda.value = TAM_MOSAICO * dpr;
     u.uRadioRaton.value = 140 * dpr;
     u.uTiempo.value += delta;
     u.uRaton.value.set(((estado.pointer.x + 1) / 2) * ancho, ((estado.pointer.y + 1) / 2) * alto);
@@ -211,6 +244,15 @@ function FondoMuseo({ centroFocoY }) {
   );
 }
 
+/** Softbox (RectAreaLight) apuntando al centro de la escena. */
+function LuzSuave({ position, color, intensidad, ancho, alto }) {
+  const luz = useRef(null);
+  useLayoutEffect(() => {
+    luz.current?.lookAt(0, 0, 0);
+  }, []);
+  return <rectAreaLight ref={luz} position={position} args={[color, intensidad, ancho, alto]} />;
+}
+
 /** Bloom sutil en reflejos, desenfoque de los objetos lejanos y grano de película leve. */
 function Postproceso() {
   const gl = useThree((estado) => estado.gl);
@@ -226,7 +268,7 @@ function Postproceso() {
       c.addPass(new BokehPass(scene, camera, { focus: DISTANCIA_CAMARA, aperture: 0.0015, maxblur: 0.005 }));
     }
     // Bloom solo en los reflejos más intensos (umbral alto), no en superficies blancas
-    if (POSTPROCESO.bloom) c.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.22, 0.35, 1.8));
+    if (POSTPROCESO.bloom) c.addPass(new UnrealBloomPass(new Vector2(256, 256), 0.18, 0.35, 3.2));
     if (POSTPROCESO.grano) c.addPass(new FilmPass(0.12, false));
     c.addPass(new OutputPass());
     return c;
@@ -240,6 +282,28 @@ function Postproceso() {
 
   // Prioridad 1: este cuadro reemplaza al render normal de r3f
   useFrame((_, delta) => compositor.render(delta), 1);
+  return null;
+}
+
+/** Por debajo de estos FPS (promedio de 60 cuadros) se baja el dpr un paso, hasta 1. */
+const FPS_MINIMOS = 50;
+const DPR_MAXIMO = 1.5;
+
+/** Calidad adaptativa: baja la resolución del canvas si la GPU no sostiene los FPS. */
+function CalidadAdaptativa() {
+  const setDpr = useThree((estado) => estado.setDpr);
+  const medicion = useRef({ cuadros: 0, tiempo: 0, dpr: DPR_MAXIMO });
+  useFrame((estado, delta) => {
+    const m = medicion.current;
+    m.cuadros += 1;
+    m.tiempo += delta;
+    if (m.cuadros < 60) return;
+    const fps = m.cuadros / m.tiempo;
+    m.cuadros = 0;
+    m.tiempo = 0;
+    const actual = estado.viewport.dpr;
+    if (fps < FPS_MINIMOS && actual > 1) setDpr(Math.max(1, actual - 0.25));
+  });
   return null;
 }
 
@@ -263,23 +327,26 @@ export default function EscenaMuseo({ progresoRef, activo = true, alEntrar, alSa
   return (
     <div className={className} aria-hidden="true">
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={[1, DPR_MAXIMO]}
         frameloop={activo ? 'always' : 'demand'}
         camera={{ position: [0, 0, DISTANCIA_CAMARA], fov: 30 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         onCreated={(estado) => {
           // Entorno más tenue para los blancos (no se queman con el bloom); el cromo compensa con su envMapIntensity
           estado.scene.environmentIntensity = 0.65;
+          // La transmisión (plumas del gallito) se calcula a media resolución
+          estado.gl.transmissionResolutionScale = 0.5;
           alListo?.();
         }}
       >
-        <FondoMuseo centroFocoY={0.6} />
+        <CalidadAdaptativa />
+        <FondoMuseo centroFocoY={0.66} />
         <Entorno />
         <hemisphereLight args={[blanco, navy, 0.3]} />
         {/* Luz principal y dos luces de borde: celeste y una cálida tenue */}
-        <directionalLight position={[2, 5, 8]} intensity={1.15} />
-        <directionalLight position={[-6, 3, -4]} intensity={3} color={celeste} />
-        <directionalLight position={[6, -2, -4]} intensity={1.1} color={calida} />
+        <LuzSuave position={[0, 4.5, 8]} color={blanco} intensidad={3.2} ancho={9} alto={3} />
+        <LuzSuave position={[-7, 2.5, -4]} color={celeste} intensidad={5} ancho={4} alto={6} />
+        <LuzSuave position={[7, -1.5, -4]} color={calida} intensidad={1.8} ancho={4} alto={5} />
         <Logo progresoRef={progresoRef} />
         {OBJETOS.map((def) => (
           <Objeto key={def.id} def={def} progresoRef={progresoRef} alEntrar={alEntrar} alSalir={alSalir} />

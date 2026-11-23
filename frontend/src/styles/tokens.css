@@ -309,7 +309,9 @@
     --font-display-landing: 500 clamp(56px, 11vw, 160px)/0.95 var(--font-sans);
     --font-display-landing-md: 500 clamp(40px, 7vw, 96px)/1 var(--font-sans);
     --font-lead-landing: 400 clamp(17px, 1.5vw, 21px)/1.55 var(--font-sans);
-    --font-titulo-hero-landing: 500 clamp(30px, 4.2vw, 60px)/1.05 var(--font-sans);
+    --font-titulo-hero-landing: 600 clamp(34px, 4.4vw, 64px)/1.04 var(--font-sans);
+    /* texto destacado del hero: plata → celeste (background-clip: text) */
+    --gradient-texto-plata-celeste: linear-gradient(100deg, var(--slate-200) 0%, var(--white) 35%, var(--sky-300) 100%);
     --tracking-display-landing: -0.04em;
 
     /* ─── MOVIMIENTO ─────────────────────────────────────────── */

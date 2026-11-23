@@ -18,8 +18,9 @@ export const PROPORCION_WORDMARK = 3142.1 / 875.1;
  *   palabras   - palabras antes del logotipo
  *   accesible  - texto del <h1> para lectores de pantalla
  *   ligero     - menos partículas (celular)
+ *   as         - etiqueta del texto accesible (default h1; p. ej. "p" si ya hay un h1)
  */
-export function TituloVapor({ id, palabras, accesible, ligero = false }) {
+export function TituloVapor({ id, palabras, accesible, ligero = false, as: Etiqueta = 'h1' }) {
   const raizRef = useRef(null);
   const lienzoRef = useRef(null);
   const finalRef = useRef(null);
@@ -56,7 +57,7 @@ export function TituloVapor({ id, palabras, accesible, ligero = false }) {
 
   return (
     <div ref={raizRef} className="titulo-vapor">
-      <h1 id={id} className="titulo-vapor__texto">{accesible}</h1>
+      <Etiqueta id={id} className="titulo-vapor__texto">{accesible}</Etiqueta>
       <canvas ref={lienzoRef} className="titulo-vapor__lienzo" aria-hidden="true" />
       <span ref={finalRef} className="titulo-vapor__final" aria-hidden="true" />
     </div>

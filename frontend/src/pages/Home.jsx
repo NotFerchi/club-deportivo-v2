@@ -1,10 +1,12 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CierreCTA } from '../components/landing/CierreCTA'
 import { Cifras } from '../components/landing/Cifras'
 import { ComoFunciona } from '../components/landing/ComoFunciona'
 import { DemoModal } from '../components/landing/DemoModal'
 import { EnLaMano } from '../components/landing/EnLaMano'
 import { HeroMuseo } from '../components/landing/HeroMuseo'
+import { LandingFooter } from '../components/landing/LandingFooter'
 import { LandingNav } from '../components/landing/LandingNav'
 import { ModulosPorRol } from '../components/landing/ModulosPorRol'
 import { ParaClubes } from '../components/landing/ParaClubes'
@@ -19,7 +21,7 @@ import '../components/landing/Landing.css'
  */
 function Home() {
   const navigate = useNavigate()
-  const { reducido, completo } = usePreferenciasLanding()
+  const { reducido, movil, completo } = usePreferenciasLanding()
   const [demoAbierta, setDemoAbierta] = useState(false)
 
   useDocumentoLanding(demoAbierta)
@@ -43,7 +45,14 @@ function Home() {
         <Cifras completo={completo} reducido={reducido} />
         <ParaClubes />
         <PreguntasFrecuentes />
+        <CierreCTA
+          reducido={reducido}
+          ligero={movil}
+          onAgendarDemo={() => setDemoAbierta(true)}
+          onIniciarSesion={iniciarSesion}
+        />
       </main>
+      <LandingFooter />
 
       <DemoModal isOpen={demoAbierta} onClose={() => setDemoAbierta(false)} />
     </div>

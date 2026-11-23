@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import 'lenis/dist/lenis.css';
 
 /** Margen bajo la navegación fija al bajar a una sección. */
-const DESPLAZAMIENTO_NAV = -24;
+// 0: el margen lo da scroll-margin-top de .landing-seccion (Lenis lo respeta)
+const DESPLAZAMIENTO_NAV = 0;
 
 let lenisActivo = null;
 let motor = null;

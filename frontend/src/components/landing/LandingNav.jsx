@@ -4,7 +4,7 @@ import { Button } from '../ui';
 import { irASeccion } from './scroll/scrollSuave';
 import './LandingNav.css';
 
-const ENLACES = [
+export const ENLACES_NAV = [
   { id: 'plataforma', texto: 'Plataforma' },
   { id: 'modulos', texto: 'Módulos' },
   { id: 'para-clubes', texto: 'Para clubes' },
@@ -41,7 +41,7 @@ export function LandingNav({ onIniciarSesion }) {
           <img src={brand.logos.principalA.simbolo.blanco} alt="" aria-hidden="true" className="landing-nav__simbolo" />
         </a>
         <ul className="landing-nav__enlaces">
-          {ENLACES.map((enlace) => (
+          {ENLACES_NAV.map((enlace) => (
             <li key={enlace.id}>
               <a href={`#${enlace.id}`} className="landing-nav__enlace" onClick={(e) => irA(e, enlace.id)}>
                 {enlace.texto}

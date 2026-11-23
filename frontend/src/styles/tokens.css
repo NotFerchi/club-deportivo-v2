@@ -225,6 +225,8 @@
     /* velo del hero: calma el centro (texto) y deja ver las láminas en los bordes */
     /* resplandor celeste (sky-500 al 25 %) sobre navy limpio: detrás del teléfono, cierre… */
     --glow-landing-hero: radial-gradient(ellipse 48% 40% at 50% 46%, rgb(14 165 233 / 0.25) 0%, rgb(14 165 233 / 0.08) 55%, transparent 85%);
+    /* cierre de la landing: navy → celeste */
+    --gradient-cierre-landing: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-700) 45%, var(--sky-600) 100%);
     /* fondo oscuro del hero: navy profundo → navy, con un foco celeste detrás del logo */
     --gradient-landing-oscuro:
         radial-gradient(ellipse 38% 40% at 50% 38%, rgb(14 165 233 / 0.3) 0%, rgb(14 165 233 / 0.08) 55%, transparent 80%),

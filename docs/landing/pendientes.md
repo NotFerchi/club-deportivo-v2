@@ -1,0 +1,33 @@
+# SC-05 · Landing Athlety — Pendientes y simplificaciones
+
+> Lo que quedó pendiente o simplificado en la rama `feat/landing-athlety`, al 24/11/2026.
+
+## Pendientes antes de publicar
+
+1. **Datos de demostración.**
+   - El contacto del modal "Agenda una demo" viene de `brand.contacto`, que tiene `esDemo: true`.
+   - Las cifras de la sección *Plataforma* están marcadas `// DEMO` en `Cifras.jsx` y llevan un aviso visible.
+   - Hay que reemplazar ambos con datos reales o quitarlos.
+2. **Capturas y GIF del PR.** El PR necesita capturas de escritorio y celular y un GIF corto del scroll. Hay que grabarlos a mano: el entorno donde se hizo esta rama no puede grabar video.
+3. **Lighthouse móvil.** No se ha medido. Lo que debería ayudar a llegar a los objetivos (Performance ≥ 70, Accessibility ≥ 90):
+   - En celular no se carga three.js, GSAP, Lenis ni ogl.
+   - El hero en celular es una imagen WebP de unos 100 kB.
+   - Falta confirmarlo con Lighthouse en un despliegue de vista previa.
+4. **Rendimiento en otros equipos.** Solo se midió en una AMD Radeon integrada: 60 FPS en todas las secciones, en 1440×900 a 1x y en 1920×1080 a 2x. En GPUs más débiles actúan dos protecciones:
+   - La calidad adaptativa baja la resolución del canvas si los FPS caen de 50.
+   - Con WebGL por software (SwiftShader o llvmpipe) se usa la imagen estática.
+
+## Simplificaciones
+
+- **Desenfoque de profundidad:** está implementado pero **apagado**. Con él, la escena bajaba a 42 FPS en 1920×1080 a 2x. Se activa con `POSTPROCESO.desenfoque` en `EscenaMuseo.jsx`.
+- **Objetos 3D:** son procedurales. Si alguno se ve pobre (el gallito o el palo de golf), `three/modelosGlb.js` permite cambiarlo por un GLB CC0 sin tocar la escena.
+- **Órbita de "Para clubes":** el logo central es la imagen SVG y la órbita está hecha en CSS 3D. No usa un segundo canvas WebGL, para no sumar otro contexto.
+- **Visión multiclub:** "Para clubes" es una sección de **visión**. Aclara que hoy Athlety opera un club a la vez; el modo multiclub no existe en la app.
+- **Celular y movimiento reducido:** no hay pin ni scroll horizontal. Las escenas fijadas pasan a secciones apiladas con fade.
+- **Vapor del cierre:** el ciclo hasta "athlety" dura unos 27 s, igual que en la especificación original del hero. Si se quiere más corto, se ajusta con `FASES` en `vapor/motorVapor.js`.
+
+## Fuera del alcance de esta rama
+
+- **CSS viejo:** `frontend/css/main.css` y `frontend/css/home.css` ya no los importa nadie, pero se dejaron en el repo. Su borrado va en un `chore/` aparte, como se acordó.
+- **Título de la pestaña:** `index.html` sigue con el título "Club Deportivo" para toda la app. No se cambió porque afecta a más pantallas que la landing.
+- **Advertencia de ESLint:** `FocusList.jsx` tiene una advertencia de `eslint-disable` sin uso. Es anterior a esta rama.

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DemoModal } from '../components/landing/DemoModal'
+import { EnLaMano } from '../components/landing/EnLaMano'
 import { HeroMuseo } from '../components/landing/HeroMuseo'
 import { LandingNav } from '../components/landing/LandingNav'
 import { usePreferenciasLanding } from '../components/landing/hooks/usePreferenciasLanding'
@@ -31,9 +32,7 @@ function Home() {
           onAgendarDemo={() => setDemoAbierta(true)}
           onIniciarSesion={iniciarSesion}
         />
-        {/* Pantalla 2 "En la mano": llega en el siguiente commit. Por ahora solo cubre al hero
-            (cortina) para poder revisar la dispersión de los objetos. */}
-        <section id="experiencia" tabIndex={-1} aria-label="La experiencia del socio" className="landing-seccion landing-cortina landing-provisional" />
+        <EnLaMano completo={completo} />
       </main>
 
       <DemoModal isOpen={demoAbierta} onClose={() => setDemoAbierta(false)} />

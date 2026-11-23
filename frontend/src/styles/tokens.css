@@ -173,6 +173,12 @@
         radial-gradient(circle at 80% 20%, rgb(244 114 182) 0%, transparent 55%),
         radial-gradient(circle at 20% 80%, rgb(167 139 250) 0%, transparent 60%),
         linear-gradient(135deg, rgb(124 58 237) 0%, rgb(139 92 246) 50%, rgb(192 132 252) 100%);
+    /* Accesos (landing): navy → celeste, misma receta de malla */
+    --gradient-accesos:
+        radial-gradient(circle at 92% 96%, rgb(125 211 252 / 0.3) 0%, transparent 40%),
+        radial-gradient(circle at 80% 20%, rgb(14 165 233) 0%, transparent 55%),
+        radial-gradient(circle at 20% 80%, rgb(26 52 102) 0%, transparent 60%),
+        linear-gradient(135deg, rgb(15 33 70) 0%, rgb(26 52 102) 50%, rgb(2 132 199) 100%);
     --gradient-sanciones:
         radial-gradient(circle at 92% 96%, rgb(251 146 60 / 0.3) 0%, transparent 40%),
         radial-gradient(circle at 80% 20%, rgb(253 164 175) 0%, transparent 55%),

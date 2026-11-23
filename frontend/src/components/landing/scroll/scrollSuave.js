@@ -78,6 +78,16 @@ export function useDocumentoLanding(bloqueado) {
   }, [bloqueado]);
 }
 
+/** Lleva el scroll a `y` px del documento (con Lenis si está activo). */
+export function irAPosicion(y) {
+  if (lenisActivo) {
+    lenisActivo.scrollTo(y);
+    return;
+  }
+  const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: y, behavior: reducido ? 'auto' : 'smooth' });
+}
+
 /** Baja a la sección `id` (con Lenis si está activo) y le pasa el foco para seguir con teclado. */
 export function irASeccion(id) {
   const destino = document.getElementById(id);

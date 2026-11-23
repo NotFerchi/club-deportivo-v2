@@ -50,3 +50,4 @@ export { SelectTile } from './SelectTile';
 export { ActionBar } from './ActionBar';
 export { AvatarRow } from './AvatarRow';
 export { DayStrip } from './DayStrip';
+export { Accordion } from './Accordion';

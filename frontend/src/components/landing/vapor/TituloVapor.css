@@ -1,4 +1,4 @@
-/* TituloVapor — canvas del efecto vapor + <h1> accesible. Solo tokens */
+/* TituloVapor — canvas del efecto vapor + logotipo final + <h1> accesible. Solo tokens */
 
 .titulo-vapor {
     position: relative;
@@ -9,6 +9,31 @@
     display: block;
     width: 100%;
     height: clamp(120px, 17vw, 250px);
+    transition: opacity 0.9s var(--ease-out-landing);
+}
+
+/* Logotipo "athlety" sólido: el SVG como máscara, pintado con el token celeste.
+   Posición y tamaño (--final-*) los fija el motor al terminar de condensar. */
+.titulo-vapor__final {
+    position: absolute;
+    top: var(--final-y, 0);
+    left: var(--final-x, 0);
+    width: var(--final-ancho, 0);
+    height: var(--final-alto, 0);
+    background: var(--color-sky);
+    -webkit-mask: url('../../../assets/brand/athlety-wordmark-blanco.svg') center / contain no-repeat;
+    mask: url('../../../assets/brand/athlety-wordmark-blanco.svg') center / contain no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s var(--ease-out-landing);
+}
+
+.titulo-vapor--final .titulo-vapor__final {
+    opacity: 1;
+}
+
+.titulo-vapor--final .titulo-vapor__lienzo {
+    opacity: 0;
 }
 
 /* El <h1> queda solo para lectores de pantalla mientras el canvas dibuja */
@@ -23,7 +48,8 @@
     white-space: nowrap;
 }
 
-.titulo-vapor--sin-canvas .titulo-vapor__lienzo {
+.titulo-vapor--sin-canvas .titulo-vapor__lienzo,
+.titulo-vapor--sin-canvas .titulo-vapor__final {
     display: none;
 }
 

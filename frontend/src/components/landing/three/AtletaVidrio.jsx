@@ -23,7 +23,7 @@ function Atleta({ progresoRef }) {
   const grupo = useRef(null);
   const malla = useRef(null);
 
-  const geometria = useMemo(() => crearGeometriaAtleta({ alto: 2.1, profundidad: 0.28 }), []);
+  const geometria = useMemo(() => crearGeometriaAtleta({ alto: 2.6, profundidad: 0.32 }), []);
   const material = useMemo(
     () =>
       // Vidrio: transmisión real (deja ver lo de atrás teñido de azul) + reflejos del entorno.
@@ -36,6 +36,9 @@ function Atleta({ progresoRef }) {
         ior: 1.45,
         attenuationColor: new Color(leerToken('--sky-500', '#0ea5e9')),
         attenuationDistance: 0.6,
+        // Reflejos teñidos de celeste
+        specularIntensity: 1,
+        specularColor: new Color(leerToken('--sky-300', '#7dd3fc')),
         clearcoat: 1,
         clearcoatRoughness: 0.05,
         iridescence: 0.3,
@@ -58,8 +61,8 @@ function Atleta({ progresoRef }) {
     const g = grupo.current;
     const m = malla.current;
     if (!g || !m) return;
-    // Plano al inicio (como el logo) → gana volumen y gira levemente con el scroll.
-    const volumen = MathUtils.smoothstep(p, 0, 0.55);
+    // Entra plano (como el logo) → gana volumen y gira levemente con el scroll.
+    const volumen = MathUtils.smoothstep(p, 0.2, 0.65);
     m.scale.z = MathUtils.damp(m.scale.z, 0.05 + 0.95 * volumen, 5, delta);
     g.rotation.y = MathUtils.damp(g.rotation.y, -0.12 + p * 0.75 + state.pointer.x * 0.1, 4, delta);
     g.rotation.x = MathUtils.damp(g.rotation.x, 0.04 - p * 0.18 - state.pointer.y * 0.06, 4, delta);
@@ -81,12 +84,12 @@ function Atleta({ progresoRef }) {
  *
  * Props:
  *   progresoRef - ref con el avance del scroll del hero (0 → 1)
- *   activo      - false: solo dibuja bajo demanda (fuera de vista o arriba del todo)
- *   alListo     - se llama cuando el canvas ya pintó
+ *   activo      - false: solo dibuja bajo demanda (fuera de vista o antes de que entre)
  *   className   - clase del contenedor
  */
-export default function AtletaVidrio({ progresoRef, activo = true, alListo, className }) {
+export default function AtletaVidrio({ progresoRef, activo = true, className }) {
   const celeste = leerToken('--sky-300', '#7dd3fc');
+  const azul = leerToken('--sky-500', '#0ea5e9');
   return (
     <div className={className} aria-hidden="true">
       <Canvas
@@ -94,12 +97,13 @@ export default function AtletaVidrio({ progresoRef, activo = true, alListo, clas
         frameloop={activo ? 'always' : 'demand'}
         camera={{ position: [0, 0, 6], fov: 35 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
-        onCreated={() => alListo?.()}
       >
         <Entorno />
-        <ambientLight intensity={0.35} />
-        <directionalLight position={[3, 4, 5]} intensity={2.2} />
-        <directionalLight position={[-4, -2, -3]} intensity={1.6} color={celeste} />
+        <ambientLight intensity={0.3} />
+        <directionalLight position={[3, 4, 5]} intensity={1.8} />
+        {/* luces celestes: contraluz y un acento lateral para los reflejos */}
+        <directionalLight position={[-4, -2, -3]} intensity={2.4} color={celeste} />
+        <pointLight position={[-3, 1.5, 3]} intensity={18} distance={12} color={azul} />
         <Atleta progresoRef={progresoRef} />
       </Canvas>
     </div>

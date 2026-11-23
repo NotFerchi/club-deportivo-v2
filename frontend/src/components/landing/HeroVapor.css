@@ -29,66 +29,26 @@
     padding: 112px var(--space-16) var(--space-56);
 }
 
-/* Fondo: Micro Slats (completo) u orbes estáticos (ligero / reducido) + velo para el texto */
+/* Fondo: navy limpio con un resplandor celeste detrás del título */
 .hero__fondo {
     position: absolute;
     inset: 0;
     z-index: -2;
-}
-
-.hero--ligero .hero__fondo {
     background: var(--glow-landing-hero);
 }
 
-.hero__fondo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--scrim-landing-hero);
-}
-
-.hero__slats {
-    opacity: 0.4;
-}
-
-/* Gráfica del atleta: imagen plana mientras carga three.js; luego el objeto 3D */
-.hero__atleta {
+/* Atleta de vidrio: invisible arriba del todo; entra grande al centro cuando el título ya se
+   fue (p ≥ 0.2), sin encimarse con él. */
+.hero__atleta-3d {
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    opacity: clamp(0, calc((var(--hero-p, 0) - 0.2) * 3.3), 1);
+    transform: scale(calc(0.7 + min(var(--hero-p, 0), 0.6) * 0.5));
 }
 
-.hero__atleta-plano {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: auto;
-    height: 56vh;
-    opacity: 0.07;
-    transform: translate(-50%, -50%);
-    transition: opacity 0.8s var(--ease-out-landing);
-}
-
-.hero__atleta-plano--oculto {
-    opacity: 0;
-}
-
-.hero__atleta-3d {
-    position: absolute;
-    inset: 0;
-    opacity: calc(0.06 + var(--hero-p, 0) * 1.8);
-    transform: scale(calc(1 + var(--hero-p, 0) * 0.06));
-    animation: hero-aparecer 1.2s var(--ease-out-landing);
-}
-
-@keyframes hero-aparecer {
-    from {
-        opacity: 0;
-    }
-}
-
-/* Contenido: se va hacia arriba y se desvanece al empezar a bajar */
+/* Contenido: sube y se desvanece por completo en el primer 20 % del recorrido */
 .hero__contenido {
     display: flex;
     flex-direction: column;
@@ -97,19 +57,26 @@
     width: min(1200px, 100%);
     padding: 0 var(--space-24);
     text-align: center;
-    opacity: calc(1 - var(--hero-p, 0) * 2.6);
-    transform: translateY(calc(var(--hero-p, 0) * -160px));
+    opacity: calc(1 - var(--hero-p, 0) * 5);
+    transform: translateY(calc(var(--hero-p, 0) * -320px));
 }
 
 .hero--avanzado .hero__contenido {
     visibility: hidden;
 }
 
+/* Movimiento reducido: el logotipo "athlety" estático (SVG como máscara, color del token) */
 .hero__titulo {
     margin: 0;
-    color: var(--color-sky);
-    font: var(--font-display-landing);
-    letter-spacing: var(--tracking-display-landing);
+}
+
+.hero__wordmark {
+    display: block;
+    width: min(560px, 80vw);
+    aspect-ratio: 3142.1 / 875.1;
+    background: var(--color-sky);
+    -webkit-mask: url('../../assets/brand/athlety-wordmark-blanco.svg') center / contain no-repeat;
+    mask: url('../../assets/brand/athlety-wordmark-blanco.svg') center / contain no-repeat;
 }
 
 .hero__verbos {
@@ -134,20 +101,7 @@
 }
 
 @media (max-width: 768px) {
-    .hero__atleta-plano {
-        width: 120%;
-        height: auto;
-    }
-
     .hero__contenido {
         padding: 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .hero__atleta-plano,
-    .hero__atleta-3d {
-        transition: none;
-        animation: none;
     }
 }

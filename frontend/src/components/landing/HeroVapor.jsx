@@ -2,30 +2,28 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { brand } from '../../config/brand';
 import { Badge, Button } from '../ui';
 import { useEnVista } from './hooks/useEnVista';
-import { leerToken } from './leerToken';
 import { cargarMotorScroll, irASeccion } from './scroll/scrollSuave';
 import { TituloVapor } from './vapor/TituloVapor';
 import './HeroVapor.css';
 
-// Se cargan aparte: la primera pintura del hero no espera a ogl ni a three.js.
-const MicroSlats = lazy(() => import('./MicroSlats/MicroSlats'));
+// Se carga aparte: la primera pintura del hero no espera a three.js.
 const AtletaVidrio = lazy(() => import('./three/AtletaVidrio'));
 
-const PALABRAS = ['Reserva', 'Registra', 'Controla', 'Compite', 'Athlety'];
+const PALABRAS = ['Reserva', 'Registra', 'Controla', 'Compite'];
 const TITULO_ACCESIBLE = 'Athlety: reserva, registra, controla y compite';
 const SUBTITULO = 'La plataforma para clubes y canchas: reservas, accesos, socios y torneos en un solo lugar.';
 
 /** Avance del scroll a partir del cual el texto ya se fue y deja de recibir clics. */
-const UMBRAL_AVANZADO = 0.4;
-/** Arriba del todo el atleta 3D es casi transparente: se dibuja bajo demanda, no en cada cuadro. */
-const UMBRAL_3D_ANIMADO = 0.005;
+const UMBRAL_AVANZADO = 0.2;
+/** Poco antes de que el atleta entre (0.2) empieza a dibujarse en cada cuadro; antes, bajo demanda. */
+const UMBRAL_3D_ANIMADO = 0.12;
 
 /**
- * 1 · Hero "Vapor".
- *   completo - escena fija (sticky) de 200 vh: Micro Slats, título vapor y, al bajar, la gráfica
- *              del atleta gana volumen como objeto 3D de vidrio y gira con el scroll.
- *   ligero   - celular: 100 vh, vapor con menos partículas, atleta como imagen.
- *   reducido - texto plano, sin canvas.
+ * 1 · Hero "Vapor". Protagonista: el título. Fondo navy limpio con un resplandor celeste.
+ *   completo - escena fija (sticky) de 200 vh. Al bajar, el título sube y se desvanece, y la
+ *              gráfica del atleta entra grande al centro como objeto 3D de vidrio.
+ *   ligero   - celular: 100 vh, vapor con menos partículas, sin 3D.
+ *   reducido - logotipo estático, sin canvas.
  */
 export function HeroVapor({ reducido, completo, onAgendarDemo }) {
   const seccionRef = useRef(null);
@@ -33,7 +31,6 @@ export function HeroVapor({ reducido, completo, onAgendarDemo }) {
   const progresoRef = useRef(0);
   const enVista = useEnVista(escenaRef);
   const [cargar3D, setCargar3D] = useState(false);
-  const [listo3D, setListo3D] = useState(false);
   const [bajando, setBajando] = useState(false);
 
   // El 3D se pide cuando el navegador queda libre después de la primera pintura.
@@ -87,48 +84,22 @@ export function HeroVapor({ reducido, completo, onAgendarDemo }) {
       className={`landing-seccion hero hero--${modo}`}
     >
       <div ref={escenaRef} className="hero__escena">
-        <div className="hero__fondo" aria-hidden="true">
-          {completo && (
-            <Suspense fallback={null}>
-              <MicroSlats
-                className="hero__slats"
-                preset="tide"
-                color={leerToken('--sky-500', '#0ea5e9')}
-                glintColor={leerToken('--sky-300', '#7dd3fc')}
-                backgroundColor="rgba(0, 0, 0, 0)"
-                slatWidth={6}
-                slatHeight={18}
-                gap={4}
-                cursorStrength={0.6}
-                paused={!enVista}
-              />
-            </Suspense>
-          )}
-        </div>
+        <div className="hero__fondo" aria-hidden="true" />
 
-        <div className="hero__atleta" aria-hidden="true">
-          <img
-            src={brand.logos.atleta.simbolo.blanco}
-            alt=""
-            className={`hero__atleta-plano${listo3D ? ' hero__atleta-plano--oculto' : ''}`}
-          />
-          {completo && cargar3D && (
-            <Suspense fallback={null}>
-              <AtletaVidrio
-                className="hero__atleta-3d"
-                progresoRef={progresoRef}
-                activo={enVista && bajando}
-                alListo={() => setListo3D(true)}
-              />
-            </Suspense>
-          )}
-        </div>
+        {completo && cargar3D && (
+          <Suspense fallback={null}>
+            <AtletaVidrio className="hero__atleta-3d" progresoRef={progresoRef} activo={enVista && bajando} />
+          </Suspense>
+        )}
 
         <div className="hero__contenido">
           <Badge variant="ice">Para clubes deportivos y canchas</Badge>
           {reducido ? (
             <>
-              <h1 id="hero-titulo" className="hero__titulo">{brand.nombre}</h1>
+              <h1 id="hero-titulo" className="hero__titulo">
+                <span className="landing-sr">{brand.nombre}</span>
+                <span className="hero__wordmark" aria-hidden="true" />
+              </h1>
               <p className="hero__verbos">Reserva · Registra · Controla · Compite</p>
             </>
           ) : (
@@ -137,7 +108,7 @@ export function HeroVapor({ reducido, completo, onAgendarDemo }) {
           <p className="hero__subtitulo">{SUBTITULO}</p>
           <div className="hero__acciones">
             <Button variant="soft" onClick={onAgendarDemo}>Agenda una demo</Button>
-            <Button variant="secondary" onClick={() => irASeccion('experiencia')}>Ver cómo funciona</Button>
+            <Button variant="glass" onClick={() => irASeccion('experiencia')}>Ver cómo funciona</Button>
           </div>
         </div>
       </div>

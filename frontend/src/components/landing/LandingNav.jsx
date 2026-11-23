@@ -5,9 +5,9 @@ import { irASeccion } from './scroll/scrollSuave';
 import './LandingNav.css';
 
 const ENLACES = [
-  { id: 'experiencia', texto: 'Plataforma' },
+  { id: 'plataforma', texto: 'Plataforma' },
   { id: 'modulos', texto: 'Módulos' },
-  { id: 'clubes', texto: 'Para clubes' },
+  { id: 'para-clubes', texto: 'Para clubes' },
   { id: 'contacto', texto: 'Contacto' },
 ];
 

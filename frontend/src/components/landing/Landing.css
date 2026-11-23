@@ -30,6 +30,17 @@ html.landing-activa.landing-bloqueada {
     outline: none;
 }
 
+/* Secciones que suben por encima del hero fijo (cortina): fondo sólido y encima */
+.landing-cortina {
+    z-index: 1;
+}
+
+/* Provisional (commit A): ocupa el lugar de la pantalla 2 hasta el siguiente commit */
+.landing-provisional {
+    min-height: 100vh;
+    background: var(--navy-900);
+}
+
 /* Solo para lectores de pantalla */
 .landing-sr {
     position: absolute;

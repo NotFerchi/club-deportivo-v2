@@ -1,6 +1,5 @@
 import { ExtrudeGeometry, Shape, Vector2 } from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
-import svgAtleta from '../../../assets/brand/athlety-grafica-atleta-simbolo-blanco-v2.svg?raw';
 
 /**
  * Convierte una polilínea abierta con grosor (stroke del SVG) en un contorno cerrado,
@@ -26,12 +25,12 @@ function trazoAForma(puntos, ancho) {
 }
 
 /**
- * Geometría extruida de la gráfica del atleta (-v2): el relleno (semitono de diamantes, evenodd)
- * y el óvalo (dos trazos abiertos). Centrada en el origen y escalada a `alto` unidades.
- * El SVG tiene y hacia abajo: quien la usa la voltea con scale.y = -1.
+ * Geometría extruida de un SVG de la marca (texto del archivo, importado con `?raw`):
+ * rellenos (respeta fill-rule) y trazos. Centrada en el origen, de `alto` unidades de alto y
+ * `profundidad` de grosor. El SVG tiene y hacia abajo: quien la usa la voltea con scale.y = -1.
  */
-export function crearGeometriaAtleta({ alto = 2, profundidad = 0.12 } = {}) {
-  const { paths } = new SVGLoader().parse(svgAtleta);
+export function extruirSvg(textoSvg, { alto = 2, profundidad = 0.2 } = {}) {
+  const { paths } = new SVGLoader().parse(textoSvg);
   const formas = [];
   for (const path of paths) {
     const estilo = path.userData.style;
@@ -50,7 +49,7 @@ export function crearGeometriaAtleta({ alto = 2, profundidad = 0.12 } = {}) {
     bevelThickness: 0.25,
     bevelSize: 6,
     bevelSegments: 2,
-    curveSegments: 4,
+    curveSegments: 8,
   });
   geometria.computeBoundingBox();
   const caja = geometria.boundingBox;

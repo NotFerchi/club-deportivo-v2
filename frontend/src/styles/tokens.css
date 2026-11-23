@@ -207,8 +207,12 @@
     --glass-nav-bg: rgb(15 33 70 / 0.72);
     --glass-nav-blur: blur(20px) saturate(160%);
     /* velo del hero: calma el centro (texto) y deja ver las láminas en los bordes */
-    /* resplandor del hero: sky-500 al 25 % detrás del título, sobre navy limpio */
+    /* resplandor celeste (sky-500 al 25 %) sobre navy limpio: detrás del teléfono, cierre… */
     --glow-landing-hero: radial-gradient(ellipse 48% 40% at 50% 46%, rgb(14 165 233 / 0.25) 0%, rgb(14 165 233 / 0.08) 55%, transparent 85%);
+    /* fondo claro del hero: #F2F3F5 con un degradado muy suave hacia azul hielo */
+    --gradient-landing-claro: linear-gradient(180deg, var(--base-neutral) 0%, var(--base-neutral) 40%, rgb(186 230 253 / 0.45) 100%);
+    /* tooltip / píldora de vidrio azul hielo (texto navy encima ≥ 11:1) */
+    --glass-ice-bg: rgb(186 230 253 / 0.82);
 
     /* ─── SOBRE FOTO (login, héroes con imagen) ─────────────────── */
     /* Velos navy para que el texto blanco tenga contraste sobre cualquier foto */

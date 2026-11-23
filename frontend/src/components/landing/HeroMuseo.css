@@ -1,0 +1,138 @@
+/* HeroMuseo — sección 1. Solo tokens de src/styles/tokens.css
+   --museo-p (0 → 1) lo escribe ScrollTrigger mientras la pantalla 2 cubre al hero. */
+
+.hero-museo {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--gradient-landing-claro);
+    color: var(--color-text-primary);
+}
+
+/* Cortina: el hero queda fijo y la sección siguiente (fondo sólido) sube por encima.
+   Doble clase para ganarle a .landing-seccion { position: relative } (Landing.css carga después). */
+.hero-museo.hero-museo--completo,
+.hero-museo.hero-museo--ligero {
+    position: sticky;
+    top: 0;
+}
+
+/* Ya cubierto: deja de pintarse */
+.hero-museo--cubierto {
+    visibility: hidden;
+}
+
+.hero-museo__mosaico,
+.hero-museo__escena,
+.hero-museo__estatico {
+    position: absolute;
+    inset: 0;
+}
+
+.hero-museo__mosaico {
+    z-index: -2;
+}
+
+.hero-museo__escena {
+    z-index: -1;
+}
+
+.hero-museo--apuntando .hero-museo__escena {
+    cursor: pointer;
+}
+
+/* Imagen estática de la misma composición; en escritorio se desvanece cuando la escena 3D ya
+   dibujó (fundido cruzado, la escena queda debajo) */
+.hero-museo__estatico {
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    transition: opacity 0.9s var(--ease-out-landing);
+}
+
+.hero-museo__estatico--oculto {
+    opacity: 0;
+}
+
+/* Tooltip que sigue al cursor: píldora de vidrio azul hielo con texto navy */
+.hero-museo__tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    padding: var(--space-6) var(--space-12);
+    border: var(--glass-soft-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--glass-ice-bg);
+    backdrop-filter: var(--glass-soft-blur);
+    -webkit-backdrop-filter: var(--glass-soft-blur);
+    box-shadow: var(--ui-shadow-md);
+    color: var(--color-brand-navy);
+    font: var(--font-label-sm);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.hero-museo--apuntando .hero-museo__tooltip {
+    opacity: 1;
+}
+
+/* Indicador de scroll */
+.hero-museo__desliza {
+    position: absolute;
+    bottom: var(--space-32);
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-16) var(--space-8);
+    border: var(--glass-soft-border);
+    border-radius: var(--ui-radius-card);
+    background: var(--glass-soft-bg);
+    backdrop-filter: var(--glass-soft-blur);
+    -webkit-backdrop-filter: var(--glass-soft-blur);
+    color: var(--color-text-secondary);
+    font: var(--font-label-sm);
+    white-space: nowrap;
+    cursor: pointer;
+    transform: translateX(-50%);
+    opacity: calc(1 - var(--museo-p, 0) * 4);
+}
+
+.hero-museo__desliza:hover {
+    color: var(--color-text-primary);
+}
+
+.hero-museo__desliza:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+}
+
+.hero-museo__chevron {
+    animation: hero-museo-rebote 1.8s ease-in-out infinite;
+}
+
+@keyframes hero-museo-rebote {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-museo__chevron {
+        animation: none;
+    }
+}

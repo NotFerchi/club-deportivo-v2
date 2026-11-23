@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DemoModal } from '../components/landing/DemoModal'
-import { HeroVapor } from '../components/landing/HeroVapor'
+import { HeroMuseo } from '../components/landing/HeroMuseo'
 import { LandingNav } from '../components/landing/LandingNav'
 import { usePreferenciasLanding } from '../components/landing/hooks/usePreferenciasLanding'
 import { useDocumentoLanding, useScrollSuave } from '../components/landing/scroll/scrollSuave'
@@ -19,14 +19,16 @@ function Home() {
   useDocumentoLanding(demoAbierta)
   useScrollSuave(completo)
 
-  const abrirDemo = () => setDemoAbierta(true)
   const iniciarSesion = () => navigate('/login')
 
   return (
     <div className="landing">
       <LandingNav onIniciarSesion={iniciarSesion} />
       <main id="contenido">
-        <HeroVapor reducido={reducido} completo={completo} onAgendarDemo={abrirDemo} />
+        <HeroMuseo reducido={reducido} completo={completo} />
+        {/* Pantalla 2 "En la mano": llega en el siguiente commit. Por ahora solo cubre al hero
+            (cortina) para poder revisar la dispersión de los objetos. */}
+        <section id="experiencia" tabIndex={-1} aria-label="La experiencia del socio" className="landing-seccion landing-cortina landing-provisional" />
       </main>
 
       <DemoModal isOpen={demoAbierta} onClose={() => setDemoAbierta(false)} />

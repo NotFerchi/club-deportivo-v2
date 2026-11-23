@@ -4,6 +4,7 @@ import { DemoModal } from '../components/landing/DemoModal'
 import { EnLaMano } from '../components/landing/EnLaMano'
 import { HeroMuseo } from '../components/landing/HeroMuseo'
 import { LandingNav } from '../components/landing/LandingNav'
+import { ModulosPorRol } from '../components/landing/ModulosPorRol'
 import { usePreferenciasLanding } from '../components/landing/hooks/usePreferenciasLanding'
 import { useDocumentoLanding, useScrollSuave } from '../components/landing/scroll/scrollSuave'
 import '../components/landing/Landing.css'
@@ -33,6 +34,7 @@ function Home() {
           onIniciarSesion={iniciarSesion}
         />
         <EnLaMano completo={completo} />
+        <ModulosPorRol completo={completo} />
       </main>
 
       <DemoModal isOpen={demoAbierta} onClose={() => setDemoAbierta(false)} />

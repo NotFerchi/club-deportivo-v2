@@ -7,8 +7,8 @@
     height: 100svh;
     overflow: hidden;
     isolation: isolate;
-    background: var(--gradient-landing-claro);
-    color: var(--color-text-primary);
+    background: var(--gradient-landing-oscuro);
+    color: var(--on-photo-text);
 }
 
 /* Cortina: el hero queda fijo y la sección siguiente (fondo sólido) sube por encima.
@@ -58,6 +58,30 @@
     opacity: 0;
 }
 
+/* Titular y botón debajo del logo: suben y se desvanecen con la cortina */
+.hero-museo__texto {
+    position: absolute;
+    top: 66%;
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-24);
+    width: min(720px, calc(100% - var(--space-32)));
+    text-align: center;
+    transform: translate(-50%, calc(var(--museo-p, 0) * -120px));
+    opacity: calc(1 - var(--museo-p, 0) * 3);
+}
+
+.hero-museo__titulo {
+    margin: 0;
+    color: var(--on-photo-text);
+    font: var(--font-titulo-hero-landing);
+    letter-spacing: var(--tracking-display-landing);
+    text-shadow: var(--text-shadow-on-gradient);
+}
+
 /* Tooltip que sigue al cursor: píldora de vidrio azul hielo con texto navy */
 .hero-museo__tooltip {
     position: absolute;
@@ -94,12 +118,12 @@
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-6) var(--space-16) var(--space-8);
-    border: var(--glass-soft-border);
+    border: var(--glass-navy-border);
     border-radius: var(--ui-radius-card);
-    background: var(--glass-soft-bg);
+    background: var(--glass-navy-bg);
     backdrop-filter: var(--glass-soft-blur);
     -webkit-backdrop-filter: var(--glass-soft-blur);
-    color: var(--color-text-secondary);
+    color: var(--on-photo-text-soft);
     font: var(--font-label-sm);
     white-space: nowrap;
     cursor: pointer;
@@ -108,11 +132,11 @@
 }
 
 .hero-museo__desliza:hover {
-    color: var(--color-text-primary);
+    color: var(--on-photo-text);
 }
 
 .hero-museo__desliza:focus-visible {
-    outline: 2px solid var(--color-focus-ring);
+    outline: 2px solid var(--color-sky);
     outline-offset: 2px;
 }
 
@@ -134,5 +158,11 @@
 @media (prefers-reduced-motion: reduce) {
     .hero-museo__chevron {
         animation: none;
+    }
+}
+
+@media (max-aspect-ratio: 1/1) {
+    .hero-museo__texto {
+        top: 62%;
     }
 }

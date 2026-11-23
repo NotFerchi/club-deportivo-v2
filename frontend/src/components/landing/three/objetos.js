@@ -1,9 +1,10 @@
 /**
  * Objetos deportivos procedurales del hero (sin modelos descargados).
  * Cada fábrica devuelve un Group centrado aproximadamente en su origen, de ~2 unidades de alto.
- * Colores: tokens de la marca (sin lima: la pelota de tenis va en azul hielo).
+ * Color por área de la marca (degradados por vértice) y materiales distintos. Nunca lima.
  */
 import {
+  BufferGeometry,
   CanvasTexture,
   CatmullRomCurve3,
   CircleGeometry,
@@ -12,7 +13,6 @@ import {
   DoubleSide,
   ExtrudeGeometry,
   Float32BufferAttribute,
-  BufferGeometry,
   Group,
   Mesh,
   MeshPhysicalMaterial,
@@ -26,18 +26,29 @@ import {
   Vector3,
 } from 'three';
 import { leerToken } from '../leerToken';
+import { degradar } from './vidrio';
+
+const color = (token, respaldo) => new Color(leerToken(token, respaldo));
 
 const paleta = () => ({
-  navy: new Color(leerToken('--navy-900', '#0f2146')),
-  sky: new Color(leerToken('--sky-500', '#0ea5e9')),
-  celeste: new Color(leerToken('--sky-300', '#7dd3fc')),
-  hielo: new Color(leerToken('--ice-300', '#bae6fd')),
-  blanco: new Color(leerToken('--white', '#ffffff')),
-  metal: new Color(leerToken('--slate-300', '#cbd5e1')),
+  navy: color('--navy-900', '#0f2146'),
+  celeste: color('--sky-300', '#7dd3fc'),
+  blanco: color('--white', '#ffffff'),
+  plata: color('--slate-200', '#e2e8f0'),
+  reservas: [color('--area-reservas-desde', '#1e40af'), color('--area-reservas-hasta', '#06b6d4')],
+  clases: [color('--area-clases-desde', '#059669'), color('--area-clases-hasta', '#2dd4bf')],
+  torneos: [color('--area-torneos-desde', '#ea580c'), color('--area-torneos-hasta', '#fb7185')],
+  ludoteca: [color('--area-ludoteca-desde', '#a78bfa'), color('--area-ludoteca-hasta', '#f472b6')],
 });
 
-const plastico = (color, extra = {}) =>
-  new MeshPhysicalMaterial({ color, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2, ...extra });
+const plastico = (c, extra = {}) =>
+  new MeshPhysicalMaterial({ color: c, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2, ...extra });
+
+const cromo = (c) => new MeshPhysicalMaterial({ color: c, metalness: 1, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.5 });
+
+/** Metal pintado con degradado por vértice. */
+const metalDegradado = () =>
+  new MeshPhysicalMaterial({ vertexColors: true, metalness: 0.75, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.3 });
 
 function texturaCanvas(ancho, alto, dibujar) {
   const lienzo = document.createElement('canvas');
@@ -64,39 +75,47 @@ export function liberar(objeto) {
   });
 }
 
-/* ── Raqueta de tenis ─────────────────────────────────────────── */
+/* ── Raqueta de tenis: marco metálico azul → cian (reservas) ──── */
 export function crearRaqueta() {
   const c = paleta();
   const g = new Group();
-  const marco = plastico(c.navy, { roughness: 0.25 });
+  const [desde, hasta] = c.reservas;
+  const marco = metalDegradado();
 
   const puntosAro = Array.from({ length: 64 }, (_, i) => {
     const a = (i / 64) * Math.PI * 2;
     return new Vector3(Math.cos(a) * 0.78, 0.95 + Math.sin(a) * 1.0, 0);
   });
-  g.add(new Mesh(new TubeGeometry(new CatmullRomCurve3(puntosAro, true), 128, 0.06, 12, true), marco));
-
-  // Garganta: dos brazos del aro al mango
-  for (const lado of [-1, 1]) {
-    const brazo = new CatmullRomCurve3([
-      new Vector3(lado * 0.5, 0.2, 0),
-      new Vector3(lado * 0.2, -0.25, 0),
-      new Vector3(lado * 0.06, -0.55, 0),
-    ]);
-    g.add(new Mesh(new TubeGeometry(brazo, 24, 0.05, 10), marco));
+  const aro = new TubeGeometry(new CatmullRomCurve3(puntosAro, true), 128, 0.06, 12, true);
+  const brazos = [-1, 1].map((lado) =>
+    new TubeGeometry(
+      new CatmullRomCurve3([new Vector3(lado * 0.5, 0.2, 0), new Vector3(lado * 0.2, -0.25, 0), new Vector3(lado * 0.06, -0.55, 0)]),
+      24, 0.05, 10,
+    ),
+  );
+  const mango = new CylinderGeometry(0.075, 0.08, 1.35, 16).translate(0, -1.2, 0);
+  // Mismo degradado para todas las piezas del marco: de abajo (azul) a arriba (cian)
+  for (const geo of [aro, ...brazos, mango]) {
+    geo.computeBoundingBox();
+    const pos = geo.attributes.position;
+    const colores = new Float32Array(pos.count * 3);
+    const tmp = new Color();
+    for (let i = 0; i < pos.count; i++) {
+      tmp.copy(desde).lerp(hasta, Math.min(1, Math.max(0, (pos.getY(i) + 1.9) / 3.85)));
+      colores.set([tmp.r, tmp.g, tmp.b], i * 3);
+    }
+    geo.setAttribute('color', new Float32BufferAttribute(colores, 3));
+    g.add(new Mesh(geo, marco));
   }
 
-  const mango = new Mesh(new CylinderGeometry(0.075, 0.08, 1.35, 16), marco);
-  mango.position.y = -1.2;
-  g.add(mango);
-  const grip = new Mesh(new CylinderGeometry(0.088, 0.088, 0.9, 16), plastico(c.blanco, { roughness: 0.7 }));
+  const grip = new Mesh(new CylinderGeometry(0.088, 0.088, 0.9, 16), plastico(c.navy, { roughness: 0.75, clearcoat: 0 }));
   grip.position.y = -1.42;
   g.add(grip);
 
-  // Cuerdas: textura de rejilla dentro del aro
+  // Cuerdas: rejilla blanca translúcida
   const cuerdas = texturaCanvas(256, 256, (ctx, w, h) => {
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 2;
     for (let i = 8; i < w; i += 15) {
       ctx.beginPath();
       ctx.moveTo(i, 0);
@@ -110,26 +129,24 @@ export function crearRaqueta() {
   });
   const red = new Mesh(
     new CircleGeometry(1, 48).scale(0.76, 0.98, 1),
-    new MeshStandardMaterial({ map: cuerdas, transparent: true, alphaTest: 0.3, side: DoubleSide, roughness: 0.6 }),
+    new MeshStandardMaterial({ map: cuerdas, transparent: true, alphaTest: 0.3, side: DoubleSide, roughness: 0.5 }),
   );
   red.position.y = 0.95;
   g.add(red);
   return g;
 }
 
-/* ── Palo de golf con su pelota ───────────────────────────────── */
+/* ── Palo de golf: cabeza y vara cromadas, con su pelota ──────── */
 export function crearPaloGolf() {
   const c = paleta();
   const g = new Group();
-  const acero = new MeshStandardMaterial({ color: c.metal, metalness: 0.9, roughness: 0.22 });
+  const acero = cromo(c.plata);
 
-  const vara = new Mesh(new CylinderGeometry(0.03, 0.038, 3.2, 12), acero);
-  g.add(vara);
+  g.add(new Mesh(new CylinderGeometry(0.03, 0.038, 3.2, 12), acero));
   const grip = new Mesh(new CylinderGeometry(0.06, 0.055, 0.85, 16), plastico(c.navy, { roughness: 0.8, clearcoat: 0 }));
   grip.position.y = 1.25;
   g.add(grip);
 
-  // Cabeza de hierro: perfil redondeado extruido
   const perfil = new Shape();
   perfil.moveTo(0, 0);
   perfil.lineTo(0.62, 0);
@@ -161,26 +178,26 @@ export function crearPaloGolf() {
   });
   const pelota = new Mesh(
     new SphereGeometry(0.27, 48, 32),
-    new MeshStandardMaterial({ color: c.blanco, roughness: 0.45, bumpMap: hoyuelos, bumpScale: 1.2 }),
+    new MeshStandardMaterial({ color: c.blanco, roughness: 0.4, bumpMap: hoyuelos, bumpScale: 1.2 }),
   );
   pelota.position.set(1.05, -1.95, 0.25);
   g.add(pelota);
   return g;
 }
 
-/* ── Pelota de tenis (azul hielo, costura blanca) ─────────────── */
+/* ── Pelota de tenis: felpa verde → teal (clases), costura blanca ─ */
 export function crearPelotaTenis() {
   const c = paleta();
   const g = new Group();
   const radio = 0.62;
+  const [desde, hasta] = c.clases;
   g.add(
     new Mesh(
-      new SphereGeometry(radio, 64, 48),
-      // Azul hielo con un toque de celeste para que no se pierda sobre el fondo claro
-      new MeshPhysicalMaterial({ color: c.hielo.clone().lerp(c.celeste, 0.4), roughness: 0.9, sheen: 0.4, sheenColor: c.blanco, sheenRoughness: 0.7 }),
+      degradar(new SphereGeometry(radio, 64, 48), desde, hasta, 'y'),
+      // Felpa: mate, con sheen claro en los bordes
+      new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.95, sheen: 1, sheenColor: hasta, sheenRoughness: 0.5 }),
     ),
   );
-  // Costura: curva clásica de pelota proyectada a la esfera
   const a = 0.75;
   const b = 0.25;
   const k = 2 * Math.sqrt(a * b);
@@ -193,30 +210,26 @@ export function crearPelotaTenis() {
   g.add(
     new Mesh(
       new TubeGeometry(new CatmullRomCurve3(puntos, true), 320, 0.026, 8, true),
-      new MeshStandardMaterial({ color: c.blanco, roughness: 0.5 }),
+      new MeshStandardMaterial({ color: c.blanco, roughness: 0.45 }),
     ),
   );
   return g;
 }
 
-/* ── Gallito de bádminton ─────────────────────────────────────── */
+/* ── Gallito: plumas blancas, corcho lila → rosa (ludoteca) ───── */
 export function crearGallito() {
   const c = paleta();
   const g = new Group();
+  const [desde, hasta] = c.ludoteca;
 
-  // Base de corcho (media esfera + cilindro corto) con banda navy
-  const base = plastico(c.blanco, { roughness: 0.55 });
-  const media = new Mesh(new SphereGeometry(0.24, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), base);
-  g.add(media);
-  const cuello = new Mesh(new CylinderGeometry(0.24, 0.24, 0.14, 32), base);
-  cuello.position.y = 0.07;
-  g.add(cuello);
+  const corcho = new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  g.add(new Mesh(degradar(new SphereGeometry(0.24, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), desde, hasta, 'y'), corcho));
+  g.add(new Mesh(degradar(new CylinderGeometry(0.24, 0.24, 0.14, 32).translate(0, 0.07, 0), hasta, hasta, 'y'), corcho));
   const banda = new Mesh(new TorusGeometry(0.245, 0.025, 10, 48), plastico(c.navy));
   banda.rotation.x = Math.PI / 2;
   banda.position.y = 0.12;
   g.add(banda);
 
-  // Falda de plumas: cono abierto con puntas redondeadas (textura con transparencia)
   const plumas = texturaCanvas(1024, 256, (ctx, w, h) => {
     const n = 16;
     const ancho = w / n;
@@ -238,12 +251,12 @@ export function crearGallito() {
   });
   const falda = new Mesh(
     new CylinderGeometry(0.62, 0.22, 1.0, 48, 1, true),
-    new MeshStandardMaterial({ map: plumas, transparent: true, alphaTest: 0.4, side: DoubleSide, roughness: 0.7 }),
+    new MeshStandardMaterial({ map: plumas, transparent: true, alphaTest: 0.4, side: DoubleSide, roughness: 0.6 }),
   );
   falda.position.y = 0.64;
   g.add(falda);
   for (const [y, r] of [[0.45, 0.33], [0.7, 0.45]]) {
-    const hilo = new Mesh(new TorusGeometry(r, 0.012, 6, 64), plastico(c.sky));
+    const hilo = new Mesh(new TorusGeometry(r, 0.012, 6, 64), plastico(hasta));
     hilo.rotation.x = Math.PI / 2;
     hilo.position.y = y;
     g.add(hilo);
@@ -254,8 +267,8 @@ export function crearGallito() {
   return contenedor;
 }
 
-/* ── Balón de fútbol: icosaedro truncado esferizado ───────────── */
-function geometriaBalon(radio, nivel = 4, separacion = 0.955) {
+/* ── Balón: icosaedro truncado esferizado, parches naranja → rosa ─ */
+function geometriaBalon(radio, colorParche, colorBase, nivel = 4, separacion = 0.955) {
   const fi = (1 + Math.sqrt(5)) / 2;
   const v = [
     [-1, fi, 0], [1, fi, 0], [-1, -fi, 0], [1, -fi, 0],
@@ -267,7 +280,6 @@ function geometriaBalon(radio, nivel = 4, separacion = 0.955) {
   const punto = (i, j) => v[i].clone().lerp(v[j], 1 / 3); // vértice truncado cerca de i sobre la arista i–j
 
   const poligonos = []; // { puntos: Vector3[], pentagono: boolean }
-  // 12 pentágonos: alrededor de cada vértice original
   v.forEach((centro, i) => {
     const pts = vecinos[i].map((j) => punto(i, j));
     const eje = centro.clone().normalize();
@@ -280,7 +292,6 @@ function geometriaBalon(radio, nivel = 4, separacion = 0.955) {
     });
     poligonos.push({ puntos: pts, pentagono: true });
   });
-  // 20 hexágonos: uno por cara triangular del icosaedro
   for (let a = 0; a < 12; a++) {
     for (const b of vecinos[a]) {
       for (const c of vecinos[b]) {
@@ -293,18 +304,15 @@ function geometriaBalon(radio, nivel = 4, separacion = 0.955) {
 
   const posiciones = [];
   const colores = [];
-  const c = paleta();
+  const tmp = new Color();
   for (const { puntos, pentagono } of poligonos) {
     const centro = puntos.reduce((s, p) => s.add(p), new Vector3()).divideScalar(puntos.length);
-    const color = pentagono ? c.navy : c.blanco;
     const encogidos = puntos.map((p) => centro.clone().lerp(p, separacion));
     for (let k = 0; k < encogidos.length; k++) {
       let p1 = encogidos[k];
       let p2 = encogidos[(k + 1) % encogidos.length];
-      // Orientar hacia afuera
       const normal = new Vector3().crossVectors(p1.clone().sub(centro), p2.clone().sub(centro));
       if (normal.dot(centro) < 0) [p1, p2] = [p2, p1];
-      // Subdividir el triángulo (centro, p1, p2) y proyectarlo a la esfera
       const en = (i, j) => {
         const u = i / nivel;
         const w = j / nivel;
@@ -318,7 +326,10 @@ function geometriaBalon(radio, nivel = 4, separacion = 0.955) {
           for (const t of tri) {
             for (const p of t) {
               posiciones.push(p.x, p.y, p.z);
-              colores.push(color.r, color.g, color.b);
+              // Parches: degradado por altura (naranja abajo → rosa arriba); el resto blanco
+              if (pentagono) colorParche(tmp, (p.y / radio + 1) / 2);
+              else tmp.copy(colorBase);
+              colores.push(tmp.r, tmp.g, tmp.b);
             }
           }
         }
@@ -328,7 +339,6 @@ function geometriaBalon(radio, nivel = 4, separacion = 0.955) {
   const geo = new BufferGeometry();
   geo.setAttribute('position', new Float32BufferAttribute(posiciones, 3));
   geo.setAttribute('color', new Float32BufferAttribute(colores, 3));
-  // Normales de esfera (suaves): la posición normalizada
   geo.setAttribute('normal', new Float32BufferAttribute(posiciones.map((n) => n / radio), 3));
   return geo;
 }
@@ -337,13 +347,15 @@ export function crearBalon() {
   const c = paleta();
   const g = new Group();
   const radio = 0.95;
-  g.add(new Mesh(geometriaBalon(radio), new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.4, clearcoat: 0.8, clearcoatRoughness: 0.15 })));
+  const [desde, hasta] = c.torneos;
+  const geo = geometriaBalon(radio, (destino, t) => destino.copy(desde).lerp(hasta, t), c.blanco);
+  g.add(new Mesh(geo, new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.45, clearcoat: 0.45, clearcoatRoughness: 0.2 })));
   // Esfera interior oscura: se ve en las uniones como costura
   g.add(new Mesh(new SphereGeometry(radio * 0.985, 48, 32), new MeshStandardMaterial({ color: c.navy, roughness: 0.8 })));
   return g;
 }
 
-/* ── Pala de pádel ────────────────────────────────────────────── */
+/* ── Pala de pádel: navy, perforaciones celestes y borde brillante ─ */
 export function crearPala() {
   const c = paleta();
   const g = new Group();
@@ -355,7 +367,6 @@ export function crearPala() {
   forma.bezierCurveTo(0.68, 0.75, 0.62, 0.1, 0.16, -0.1);
   forma.lineTo(0.12, -0.55);
   forma.closePath();
-  // Perforaciones
   for (let fila = 0; fila < 6; fila++) {
     const y = 0.32 + fila * 0.17;
     const columnas = fila === 0 || fila === 5 ? 4 : 5;
@@ -366,9 +377,14 @@ export function crearPala() {
       forma.holes.push(hueco);
     }
   }
+  // Grupo 0 = caras (navy), grupo 1 = laterales: el borde y el interior de las perforaciones
+  // (celeste brillante, con un leve brillo propio)
   const cara = new Mesh(
     new ExtrudeGeometry(forma, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 24 }),
-    [plastico(c.sky, { roughness: 0.3 }), plastico(c.navy, { roughness: 0.3 })],
+    [
+      plastico(c.navy, { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }),
+      new MeshPhysicalMaterial({ color: c.celeste, emissive: c.celeste, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.15, clearcoat: 1 }),
+    ],
   );
   cara.position.z = -0.06;
   g.add(cara);

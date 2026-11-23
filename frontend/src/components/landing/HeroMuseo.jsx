@@ -1,14 +1,16 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import imagenEscritorio from '../../assets/img/landing/hero-museo-escritorio.webp';
 import imagenMovil from '../../assets/img/landing/hero-museo-movil.webp';
+import { Button } from '../ui';
+import { esRenderPorSoftware } from './hooks/renderPorSoftware';
 import { useEnVista } from './hooks/useEnVista';
 import { cargarMotorScroll, irASeccion } from './scroll/scrollSuave';
 import './HeroMuseo.css';
 
-// Se cargan aparte: la primera pintura del hero no espera a three.js ni a WebGL.
+// Se carga aparte: la primera pintura del hero no espera a three.js. El fondo (degradado,
+// foco y olas de mosaico) se dibuja dentro de la escena para que el postproceso conserve el color.
 const EscenaMuseo = lazy(() => import('./three/EscenaMuseo'));
-const MosaicoOlas = lazy(() => import('./fondo/MosaicoOlas'));
 
 /** Avance del scroll en el que el hero ya quedó cubierto por la pantalla 2. */
 const UMBRAL_CUBIERTO = 0.995;
@@ -18,14 +20,16 @@ const UMBRAL_CUBIERTO = 0.995;
  * flotando alrededor (cada uno representa un módulo; tooltip al pasar el cursor).
  * El hero queda fijo (sticky) y la pantalla 2 sube por encima como cortina; mientras tanto
  * los objetos se dispersan y el logo se aleja.
- *   completo - escena 3D + olas de mosaico
- *   ligero / reducido - imagen estática de la misma composición
+ *   completo - escena 3D cromada con olas de mosaico y postproceso (si la GPU no es por software)
+ *   ligero / reducido / render por software - imagen estática de la misma composición
  */
-export function HeroMuseo({ reducido, completo }) {
+export function HeroMuseo({ reducido, completo, onAgendarDemo }) {
   const seccionRef = useRef(null);
   const tooltipRef = useRef(null);
   const progresoRef = useRef(0);
   const enVista = useEnVista(seccionRef);
+  // Con WebGL por software (SwiftShader, llvmpipe) la escena no alcanza los FPS: imagen estática
+  const escena3D = useMemo(() => completo && !esRenderPorSoftware(), [completo]);
   const [cargar3D, setCargar3D] = useState(false);
   const [listo3D, setListo3D] = useState(false);
   const [cubierto, setCubierto] = useState(false);
@@ -33,14 +37,14 @@ export function HeroMuseo({ reducido, completo }) {
 
   // El 3D se pide cuando el navegador queda libre después de la primera pintura.
   useEffect(() => {
-    if (!completo) return undefined;
+    if (!escena3D) return undefined;
     if ('requestIdleCallback' in window) {
       const id = window.requestIdleCallback(() => setCargar3D(true), { timeout: 1200 });
       return () => window.cancelIdleCallback(id);
     }
     const id = setTimeout(() => setCargar3D(true), 600);
     return () => clearTimeout(id);
-  }, [completo]);
+  }, [escena3D]);
 
   // Avance mientras la pantalla 2 cubre al hero (0 → 1) → --museo-p (CSS) y progresoRef (3D).
   useEffect(() => {
@@ -81,7 +85,7 @@ export function HeroMuseo({ reducido, completo }) {
   const alSalir = useCallback((texto) => setEtiqueta((actual) => (actual === texto ? '' : actual)), []);
 
   const modo = reducido ? 'reducido' : completo ? 'completo' : 'ligero';
-  const animado = completo && enVista && !cubierto;
+  const animado = escena3D && enVista && !cubierto;
 
   return (
     <section
@@ -90,9 +94,8 @@ export function HeroMuseo({ reducido, completo }) {
       tabIndex={-1}
       aria-labelledby="hero-titulo"
       className={`landing-seccion hero-museo hero-museo--${modo}${cubierto ? ' hero-museo--cubierto' : ''}${etiqueta ? ' hero-museo--apuntando' : ''}`}
-      onPointerMove={completo ? alMoverCursor : undefined}
+      onPointerMove={escena3D ? alMoverCursor : undefined}
     >
-      <h1 id="hero-titulo" className="landing-sr">Athlety, la plataforma para clubes deportivos y canchas</h1>
       <p className="landing-sr">
         Reservas de canchas, clases, torneos, ludoteca, accesos y visitas, y socios en un solo lugar.
       </p>
@@ -108,13 +111,7 @@ export function HeroMuseo({ reducido, completo }) {
         />
       </picture>
 
-      {completo && (
-        <Suspense fallback={null}>
-          <MosaicoOlas className="hero-museo__mosaico" opacidad={0.15} activo={animado} />
-        </Suspense>
-      )}
-
-      {completo && cargar3D && (
+      {escena3D && cargar3D && (
         <Suspense fallback={null}>
           <EscenaMuseo
             className="hero-museo__escena"
@@ -127,7 +124,14 @@ export function HeroMuseo({ reducido, completo }) {
         </Suspense>
       )}
 
-      {completo && (
+      <div className="hero-museo__texto">
+        <h1 id="hero-titulo" className="hero-museo__titulo">
+          <span className="landing-sr">Athlety: </span>La plataforma para clubes y canchas
+        </h1>
+        <Button variant="soft" onClick={onAgendarDemo}>Agenda una demo</Button>
+      </div>
+
+      {escena3D && (
         <div ref={tooltipRef} className="hero-museo__tooltip" aria-hidden="true">
           {etiqueta}
         </div>

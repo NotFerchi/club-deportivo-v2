@@ -37,6 +37,7 @@
     /* brand/* */
     --navy-900: #0f2146; /* brand/navy */
     --navy-700: #1a3466; /* hover del botón primario */
+    --navy-950: #081226; /* navy profundo (fondo del hero de la landing) */
     --ice-300: #bae6fd;  /* Ice Blue (Stitch) */
     --sky-300: #7dd3fc;  /* Sky acento (Stitch) */
     --sky-500: #0ea5e9;
@@ -177,6 +178,15 @@
         radial-gradient(circle at 80% 20%, rgb(253 164 175) 0%, transparent 55%),
         radial-gradient(circle at 20% 80%, rgb(248 113 113) 0%, transparent 60%),
         linear-gradient(135deg, rgb(185 28 28) 0%, rgb(220 38 38) 50%, rgb(244 63 94) 100%);
+    /* Extremos de color por área para materiales 3D (canvas/WebGL no leen degradados CSS) */
+    --area-reservas-desde: #1e40af;
+    --area-reservas-hasta: var(--cyan-500);
+    --area-clases-desde: #059669;
+    --area-clases-hasta: #2dd4bf;
+    --area-torneos-desde: #ea580c;
+    --area-torneos-hasta: #fb7185;
+    --area-ludoteca-desde: #a78bfa;
+    --area-ludoteca-hasta: #f472b6;
     /* Brillo de malla: luz blanca suave en la esquina superior izquierda */
     --gradient-glow: radial-gradient(circle at 12% 8%, rgb(255 255 255 / 0.35) 0%, transparent 38%);
     /* Velo: SOLO la franja inferior (donde va el texto chico), navy hasta 0.18; nada arriba */
@@ -203,14 +213,16 @@
     /* sobre navy: superficie apenas visible y borde de 1 px */
     --glass-navy-bg: rgb(255 255 255 / 0.06);
     --glass-navy-border: 1px solid rgb(255 255 255 / 0.14);
-    /* pastilla de navegación: blanco encima ≥ 6:1 sobre navy y sobre #F2F3F5 */
-    --glass-nav-bg: rgb(15 33 70 / 0.72);
+    /* pastilla de navegación (vidrio oscuro): blanco encima ≥ 6:1 sobre navy y sobre #F2F3F5 */
+    --glass-nav-bg: rgb(8 18 38 / 0.66);
     --glass-nav-blur: blur(20px) saturate(160%);
     /* velo del hero: calma el centro (texto) y deja ver las láminas en los bordes */
     /* resplandor celeste (sky-500 al 25 %) sobre navy limpio: detrás del teléfono, cierre… */
     --glow-landing-hero: radial-gradient(ellipse 48% 40% at 50% 46%, rgb(14 165 233 / 0.25) 0%, rgb(14 165 233 / 0.08) 55%, transparent 85%);
-    /* fondo claro del hero: #F2F3F5 con un degradado muy suave hacia azul hielo */
-    --gradient-landing-claro: linear-gradient(180deg, var(--base-neutral) 0%, var(--base-neutral) 40%, rgb(186 230 253 / 0.45) 100%);
+    /* fondo oscuro del hero: navy profundo → navy, con un foco celeste detrás del logo */
+    --gradient-landing-oscuro:
+        radial-gradient(ellipse 38% 40% at 50% 38%, rgb(14 165 233 / 0.3) 0%, rgb(14 165 233 / 0.08) 55%, transparent 80%),
+        linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%);
     /* tooltip / píldora de vidrio azul hielo (texto navy encima ≥ 11:1) */
     --glass-ice-bg: rgb(186 230 253 / 0.82);
 
@@ -297,6 +309,7 @@
     --font-display-landing: 500 clamp(56px, 11vw, 160px)/0.95 var(--font-sans);
     --font-display-landing-md: 500 clamp(40px, 7vw, 96px)/1 var(--font-sans);
     --font-lead-landing: 400 clamp(17px, 1.5vw, 21px)/1.55 var(--font-sans);
+    --font-titulo-hero-landing: 500 clamp(30px, 4.2vw, 60px)/1.05 var(--font-sans);
     --tracking-display-landing: -0.04em;
 
     /* ─── MOVIMIENTO ─────────────────────────────────────────── */

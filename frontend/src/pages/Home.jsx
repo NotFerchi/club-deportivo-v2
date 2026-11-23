@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ComoFunciona } from '../components/landing/ComoFunciona'
 import { DemoModal } from '../components/landing/DemoModal'
 import { EnLaMano } from '../components/landing/EnLaMano'
 import { HeroMuseo } from '../components/landing/HeroMuseo'
@@ -35,6 +36,7 @@ function Home() {
         />
         <EnLaMano completo={completo} />
         <ModulosPorRol completo={completo} />
+        <ComoFunciona />
       </main>
 
       <DemoModal isOpen={demoAbierta} onClose={() => setDemoAbierta(false)} />

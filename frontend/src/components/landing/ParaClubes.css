@@ -1,0 +1,177 @@
+/* ParaClubes — sección 6. Solo tokens. --i / --n reparten los satélites en la órbita */
+
+.clubes {
+    background: var(--gradient-landing-oscuro);
+    color: var(--on-photo-text);
+}
+
+.clubes__marco {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-48);
+    width: min(1200px, 100%);
+    margin: 0 auto;
+    padding: calc(var(--space-80) * 1.5) var(--space-24);
+}
+
+.clubes__texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+}
+
+.clubes__kicker {
+    color: var(--color-sky);
+    font: var(--font-overline);
+    letter-spacing: var(--tracking-overline);
+    text-transform: uppercase;
+}
+
+.clubes__titular {
+    font: var(--font-display-landing-md);
+    letter-spacing: var(--tracking-display-landing);
+}
+
+.clubes__lead {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--on-photo-text-soft);
+    font: var(--font-lead-landing);
+}
+
+.clubes__tipos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.clubes__tipos li {
+    padding: var(--space-6) var(--space-16);
+    border: var(--glass-navy-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--glass-navy-bg);
+    font: var(--font-label-sm);
+}
+
+.clubes__nota {
+    margin: 0;
+    color: var(--on-photo-text-soft);
+    font: var(--font-caption);
+}
+
+/* Órbita: anillo inclinado en 3D que gira; las insignias se contra-rotan para verse de frente */
+.clubes__orbita {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    perspective: 1200px;
+}
+
+.clubes__centro {
+    position: absolute;
+    width: 34%;
+    filter: drop-shadow(0 0 40px rgb(14 165 233 / 0.45));
+}
+
+.clubes__anillo {
+    position: absolute;
+    inset: 8%;
+    border: var(--glass-navy-border);
+    border-radius: 50%;
+    transform-style: preserve-3d;
+    transform: rotateX(68deg);
+    animation: clubes-girar 36s linear infinite;
+}
+
+@keyframes clubes-girar {
+    to {
+        transform: rotateX(68deg) rotateZ(360deg);
+    }
+}
+
+.clubes__satelite {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transform: rotateZ(calc(360deg / var(--n) * var(--i))) translateX(min(21vw, 250px));
+}
+
+.clubes__insignia {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border: var(--glass-navy-border);
+    border-radius: var(--ui-radius-2xl);
+    color: var(--on-photo-text);
+    font: var(--font-heading-h3);
+    text-shadow: var(--text-shadow-on-gradient);
+    box-shadow: var(--ui-shadow-xl);
+    /* deshace la rotación del satélite y la inclinación del anillo: queda de frente */
+    transform: rotateZ(calc(-360deg / var(--n) * var(--i))) rotateX(-68deg);
+    animation: clubes-contragiro 36s linear infinite;
+}
+
+@keyframes clubes-contragiro {
+    from {
+        transform: rotateZ(calc(-360deg / var(--n) * var(--i))) rotateZ(0deg) rotateX(-68deg);
+    }
+
+    to {
+        transform: rotateZ(calc(-360deg / var(--n) * var(--i))) rotateZ(-360deg) rotateX(-68deg);
+    }
+}
+
+.clubes__insignia--reservas {
+    background: var(--gradient-reservas);
+}
+
+.clubes__insignia--clases {
+    background: var(--gradient-clases);
+}
+
+.clubes__insignia--torneos {
+    background: var(--gradient-torneos);
+}
+
+.clubes__insignia--accesos {
+    background: var(--gradient-accesos);
+}
+
+.clubes__insignia--ludoteca {
+    background: var(--gradient-ludoteca);
+}
+
+@media (max-width: 768px) {
+    .clubes__marco {
+        grid-template-columns: 1fr;
+    }
+
+    .clubes__satelite {
+        transform: rotateZ(calc(360deg / var(--n) * var(--i))) translateX(38vw);
+    }
+
+    .clubes__insignia {
+        width: 48px;
+        height: 48px;
+        margin: -24px 0 0 -24px;
+        font: var(--font-label-button);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .clubes__anillo,
+    .clubes__insignia {
+        animation: none;
+    }
+}

@@ -7,6 +7,7 @@ import { EnLaMano } from '../components/landing/EnLaMano'
 import { HeroMuseo } from '../components/landing/HeroMuseo'
 import { LandingNav } from '../components/landing/LandingNav'
 import { ModulosPorRol } from '../components/landing/ModulosPorRol'
+import { ParaClubes } from '../components/landing/ParaClubes'
 import { usePreferenciasLanding } from '../components/landing/hooks/usePreferenciasLanding'
 import { useDocumentoLanding, useScrollSuave } from '../components/landing/scroll/scrollSuave'
 import '../components/landing/Landing.css'
@@ -39,6 +40,7 @@ function Home() {
         <ModulosPorRol completo={completo} />
         <ComoFunciona />
         <Cifras completo={completo} reducido={reducido} />
+        <ParaClubes />
       </main>
 
       <DemoModal isOpen={demoAbierta} onClose={() => setDemoAbierta(false)} />

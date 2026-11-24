@@ -19,8 +19,27 @@ export const PROPORCION_WORDMARK = 3142.1 / 875.1;
  *   accesible  - texto del <h1> para lectores de pantalla
  *   ligero     - menos partículas (celular)
  *   as         - etiqueta del texto accesible (default h1; p. ej. "p" si ya hay un h1)
+ *   logotipo   - true: termina en el logotipo "athlety"; false: se queda en la última palabra
+ *   color / colorAsentado - tokens CSS de las partículas en vuelo y ya asentadas
+ *   ajustePorPalabra - cada palabra con su propio tamaño (útil si la última es una frase)
+ *   peso       - peso de Plus Jakarta Sans (800 por defecto)
+ *   maxParticulas - tope de partículas (por defecto 12 000; 4 000 con `ligero`)
+ *   className  - modificador de tamaño del canvas (p. ej. titulo-vapor--seccion)
  */
-export function TituloVapor({ id, palabras, accesible, ligero = false, as: Etiqueta = 'h1' }) {
+export function TituloVapor({
+  id,
+  palabras,
+  accesible,
+  ligero = false,
+  as: Etiqueta = 'h1',
+  logotipo = true,
+  color = '--sky-300',
+  colorAsentado = null,
+  ajustePorPalabra = false,
+  peso = 800,
+  maxParticulas = null,
+  className = '',
+}) {
   const raizRef = useRef(null);
   const lienzoRef = useRef(null);
   const finalRef = useRef(null);
@@ -33,9 +52,12 @@ export function TituloVapor({ id, palabras, accesible, ligero = false, as: Etiqu
 
     const motor = crearMotorVapor(lienzo, {
       palabras,
-      imagenFinal: { src: brand.logos.wordmark.blanco, proporcion: PROPORCION_WORDMARK },
-      color: leerToken('--sky-300', '#7dd3fc'),
-      maxParticulas: ligero ? 4000 : 12000,
+      imagenFinal: logotipo ? { src: brand.logos.wordmark.blanco, proporcion: PROPORCION_WORDMARK } : null,
+      color: leerToken(color, '#7dd3fc'),
+      colorAsentado: colorAsentado ? leerToken(colorAsentado, '#0f2146') : null,
+      ajustePorPalabra,
+      peso,
+      maxParticulas: maxParticulas ?? (ligero ? 4000 : 12000),
       alTerminar: (rect) => {
         if (!rect) return;
         final.style.setProperty('--final-x', `${rect.x}px`);
@@ -53,10 +75,10 @@ export function TituloVapor({ id, palabras, accesible, ligero = false, as: Etiqu
       motor.destruir();
       raiz.classList.remove('titulo-vapor--final');
     };
-  }, [palabras, ligero]);
+  }, [palabras, ligero, logotipo, color, colorAsentado, ajustePorPalabra, peso, maxParticulas]);
 
   return (
-    <div ref={raizRef} className="titulo-vapor">
+    <div ref={raizRef} className={`titulo-vapor ${className}`.trim()}>
       <Etiqueta id={id} className="titulo-vapor__texto">{accesible}</Etiqueta>
       <canvas ref={lienzoRef} className="titulo-vapor__lienzo" aria-hidden="true" />
       <span ref={finalRef} className="titulo-vapor__final" aria-hidden="true" />

@@ -70,3 +70,20 @@
         height: clamp(88px, 26vw, 140px);
     }
 }
+
+/* Título de sección (p. ej. pantalla 2): canvas más alto para frases de dos renglones */
+.titulo-vapor--seccion .titulo-vapor__lienzo {
+    height: clamp(200px, 26vw, 380px);
+}
+
+.titulo-vapor--seccion.titulo-vapor--sin-canvas .titulo-vapor__texto {
+    color: var(--navy-900);
+    font: var(--font-display-landing-md);
+    white-space: normal;
+}
+
+@media (max-width: 768px) {
+    .titulo-vapor--seccion .titulo-vapor__lienzo {
+        height: clamp(150px, 44vw, 220px);
+    }
+}

@@ -231,6 +231,11 @@
     --gradient-landing-oscuro:
         radial-gradient(ellipse 38% 40% at 50% 38%, rgb(14 165 233 / 0.3) 0%, rgb(14 165 233 / 0.08) 55%, transparent 80%),
         linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%);
+    /* fondo claro (pantallas 2 y 3, salón con mucha luz): neutro → azul hielo muy suave.
+       Navy encima: 14:1 sobre #F2F3F5 */
+    --gradient-landing-claro:
+        radial-gradient(ellipse 70% 60% at 50% 110%, rgb(186 230 253 / 0.55) 0%, rgb(186 230 253 / 0.18) 55%, transparent 85%),
+        linear-gradient(180deg, var(--base-neutral) 0%, var(--base-neutral) 55%, color-mix(in srgb, var(--base-neutral) 70%, var(--ice-300)) 100%);
     /* tooltip / píldora de vidrio azul hielo (texto navy encima ≥ 11:1) */
     --glass-ice-bg: rgb(186 230 253 / 0.82);
 

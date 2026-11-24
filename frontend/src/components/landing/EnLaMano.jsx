@@ -192,7 +192,7 @@ export function EnLaMano({ completo }) {
   const paso = PASOS[indice];
 
   return (
-    <section id="experiencia" tabIndex={-1} aria-labelledby="experiencia-titulo" className="landing-seccion landing-cortina en-la-mano">
+    <section id="app" tabIndex={-1} aria-labelledby="experiencia-titulo" className="landing-seccion landing-cortina en-la-mano">
       <div className="en-la-mano__intro">
         <TituloMascara
           id="experiencia-titulo"

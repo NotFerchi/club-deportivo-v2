@@ -12,6 +12,11 @@
  *     alTerminar: ({ x, y, ancho, alto }) => …,
  *     color: '#7DD3FC',
  *   });
+ *
+ * Opciones para títulos de sección (p. ej. la pantalla 2 sobre fondo claro):
+ *   colorAsentado    - color de las partículas ya en su lugar; las que vuelan usan `color`
+ *   ajustePorPalabra - cada palabra con su propio tamaño (por defecto, el de la más ancha)
+ *   Un "\n" dentro de una palabra la parte en renglones. Sin `imagenFinal`, termina en la última.
  *   motor?.destruir();
  *
  * Devuelve null si el navegador no da contexto 2D (quien lo usa muestra el texto plano).
@@ -26,6 +31,10 @@ const RESORTE = 0.06;
 const AMORTIGUACION = 0.88;
 /** Alto del logotipo respecto al tamaño de letra de las palabras (ascendentes + descendente). */
 const ALTO_IMAGEN = 0.9;
+/** Separación entre renglones, en múltiplos del tamaño de letra. */
+const INTERLINEA = 1.08;
+/** Desplazamiento (px) por debajo del cual una partícula asentada se pinta con `colorAsentado`. */
+const QUIETA = 1.5;
 
 const limitar = (v, min, max) => Math.min(Math.max(v, min), max);
 const salidaCubica = (t) => 1 - (1 - t) ** 3;
@@ -58,6 +67,8 @@ export function crearMotorVapor(canvas, opciones) {
     peso = 800,
     separacion = 2,
     maxParticulas = 12000,
+    colorAsentado = null,
+    ajustePorPalabra = false,
   } = opciones;
 
   const ctx = canvas.getContext('2d');
@@ -71,7 +82,7 @@ export function crearMotorVapor(canvas, opciones) {
   let n = 0;
 
   // Partículas en arreglos planos (sin objetos por partícula: menos basura por cuadro).
-  let inicioX, inicioY, objX, objY, posX, posY, dX, dY, vX, vY, retraso, semilla, nivel;
+  let inicioX, inicioY, objX, objY, posX, posY, dX, dY, vX, vY, retraso, semilla, nivel, tono;
 
   let indice = 0;
   let fase = 'condensar';
@@ -108,25 +119,38 @@ export function crearMotorVapor(canvas, opciones) {
     const c = lienzo.getContext('2d', { willReadFrequently: true });
     if (!c) return [];
 
-    // Un solo tamaño para todas las palabras: el que hace caber a la más ancha.
-    let tam = alto * 0.78;
-    c.font = `${peso} ${tam}px ${fuente}`;
-    const masAncha = Math.max(...palabras.map((p) => c.measureText(p).width));
-    if (masAncha > ancho * 0.94) tam *= (ancho * 0.94) / masAncha;
-    c.font = `${peso} ${tam}px ${fuente}`;
-    if ('letterSpacing' in c) c.letterSpacing = `${(-0.03 * tam).toFixed(1)}px`;
+    const renglones = (texto) => texto.split('\n');
+    const fijarFuente = (t, espaciado) => {
+      c.font = `${peso} ${t}px ${fuente}`;
+      if ('letterSpacing' in c) c.letterSpacing = espaciado ? `${(-0.03 * t).toFixed(1)}px` : '0px';
+    };
+    // Tamaño que hace caber todos los `textos` (con sus renglones) en el canvas.
+    const tamPara = (textos) => {
+      const maxRenglones = Math.max(...textos.map((t) => renglones(t).length));
+      let t = (alto * 0.78) / (1 + (maxRenglones - 1) * INTERLINEA);
+      fijarFuente(t, false);
+      const masAncha = Math.max(...textos.flatMap((p) => renglones(p).map((r) => c.measureText(r).width)));
+      if (masAncha > ancho * 0.94) t *= (ancho * 0.94) / masAncha;
+      return t;
+    };
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillStyle = '#fff';
 
+    // Por defecto un solo tamaño para todas las palabras: el que hace caber a la más ancha.
+    const tamComun = tamPara(palabras);
     const pasos = palabras.map((palabra) => {
+      const tam = ajustePorPalabra ? tamPara([palabra]) : tamComun;
+      fijarFuente(tam, true);
       c.clearRect(0, 0, lienzo.width, lienzo.height);
-      c.fillText(palabra, lienzo.width / 2, lienzo.height / 2 + tam * 0.04);
+      const lineas = renglones(palabra);
+      const y0 = lienzo.height / 2 - ((lineas.length - 1) * tam * INTERLINEA) / 2 + tam * 0.04;
+      lineas.forEach((r, k) => c.fillText(r, lienzo.width / 2, y0 + k * tam * INTERLINEA));
       return puntosDe(c, lienzo);
     });
 
     if (imagen) {
-      let h = tam * ALTO_IMAGEN;
+      let h = tamComun * ALTO_IMAGEN;
       let w = h * imagenFinal.proporcion;
       if (w > ancho * 0.94) {
         w = ancho * 0.94;
@@ -145,6 +169,7 @@ export function crearMotorVapor(canvas, opciones) {
     const f = () => new Float32Array(n);
     [inicioX, inicioY, objX, objY, posX, posY, dX, dY, vX, vY, retraso, semilla] = Array.from({ length: 12 }, f);
     nivel = new Uint8Array(n);
+    tono = new Uint8Array(n); // 1 = asentada (colorAsentado), 0 = en vuelo (color)
     for (let i = 0; i < n; i++) semilla[i] = Math.random();
   }
 
@@ -226,6 +251,7 @@ export function crearMotorVapor(canvas, opciones) {
       let x;
       let y;
       let a = 1;
+      let enSuLugar = fase !== 'evaporar';
 
       if (fase === 'condensar') {
         const local = limitar((tFase - retraso[i] * FASES.condensar * 0.35) / (FASES.condensar * 0.65), 0, 1);
@@ -234,6 +260,7 @@ export function crearMotorVapor(canvas, opciones) {
         y = inicioY[i] + (objY[i] - inicioY[i]) * e;
         // La nube aparece ya visible (0.25): entre palabras el título nunca queda vacío.
         a = limitar(0.25 + local * 1.5, 0, 1);
+        enSuLugar = local >= 1;
       } else if (fase === 'evaporar') {
         const local = limitar((tFase - retraso[i] * FASES.evaporar * 0.4) / (FASES.evaporar * 0.6), 0, 1);
         const subida = local * local * (alto * 0.55 + semilla[i] * alto * 0.45);
@@ -268,20 +295,26 @@ export function crearMotorVapor(canvas, opciones) {
       posX[i] = x + dX[i];
       posY[i] = y + dY[i];
       nivel[i] = Math.round(a * NIVELES_ALFA);
+      tono[i] = enSuLugar && Math.abs(dX[i]) + Math.abs(dY[i]) < QUIETA ? 1 : 0;
     }
   }
 
   function dibujar() {
     ctx.clearRect(0, 0, ancho, alto);
-    ctx.fillStyle = color;
     const lado = separacion * 0.8;
-    for (let nv = 1; nv <= NIVELES_ALFA; nv++) {
-      ctx.globalAlpha = nv / NIVELES_ALFA;
-      ctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        if (nivel[i] === nv) ctx.rect(posX[i], posY[i], lado, lado);
-      }
-      ctx.fill();
+    // Una sola pasada: cada partícula va al trazo de su nivel de alfa y su tono (en vuelo →
+    // `color`, asentada → `colorAsentado`); luego un fill por trazo.
+    const tonos = colorAsentado ? 2 : 1;
+    const trazos = Array.from({ length: tonos * NIVELES_ALFA }, () => new Path2D());
+    for (let i = 0; i < n; i++) {
+      if (!nivel[i]) continue;
+      const t = tonos === 2 ? tono[i] : 0;
+      trazos[t * NIVELES_ALFA + nivel[i] - 1].rect(posX[i], posY[i], lado, lado);
+    }
+    for (let k = 0; k < trazos.length; k++) {
+      ctx.fillStyle = k >= NIVELES_ALFA ? colorAsentado : color;
+      ctx.globalAlpha = ((k % NIVELES_ALFA) + 1) / NIVELES_ALFA;
+      ctx.fill(trazos[k]);
     }
     ctx.globalAlpha = 1;
   }

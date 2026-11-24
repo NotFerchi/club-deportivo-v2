@@ -43,7 +43,7 @@ describe('Landing Athlety', () => {
     const { container } = renderLanding();
     expect(screen.getByRole('heading', { level: 1, name: /Tu club, a un toque./ })).toBeInTheDocument();
     expect(container.querySelector('canvas')).toBeNull();
-    for (const id of ['inicio', 'experiencia', 'modulos', 'como-funciona', 'plataforma', 'para-clubes', 'preguntas', 'contacto']) {
+    for (const id of ['inicio', 'experiencia', 'app', 'modulos', 'como-funciona', 'plataforma', 'para-clubes', 'preguntas', 'contacto']) {
       expect(container.querySelector(`#${id}`)).not.toBeNull();
     }
   });
@@ -71,6 +71,14 @@ describe('Landing Athlety', () => {
     expect(within(hero).getByRole('link', { name: '¿Eres dueño de un club?' })).toHaveAttribute('href', '#para-clubes');
     const clubes = container.querySelector('#para-clubes');
     expect(within(clubes).getByRole('button', { name: 'Agenda una demo' })).toBeInTheDocument();
+  });
+
+  it('pantalla 2: con movimiento reducido la frase queda fija y sin canvas de vapor', () => {
+    const { container } = renderLanding();
+    const portal = container.querySelector('#experiencia');
+    expect(within(portal).getByRole('heading', { level: 2, name: 'Todo tu club, en un solo lugar.' })).toBeVisible();
+    expect(within(portal).getByText(/entra con tu QR y revisa tu cuenta desde el celular/)).toBeInTheDocument();
+    expect(portal.querySelector('canvas')).toBeNull();
   });
 
   it('el footer acredita los modelos 3D (CC BY 4.0) con su autor', () => {

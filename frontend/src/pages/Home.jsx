@@ -4,13 +4,13 @@ import { CierreCTA } from '../components/landing/CierreCTA'
 import { Cifras } from '../components/landing/Cifras'
 import { ComoFunciona } from '../components/landing/ComoFunciona'
 import { DemoModal } from '../components/landing/DemoModal'
-import { EnLaMano } from '../components/landing/EnLaMano'
 import { HeroMuseo } from '../components/landing/HeroMuseo'
 import { LandingFooter } from '../components/landing/LandingFooter'
 import { LandingNav } from '../components/landing/LandingNav'
 import { ModulosPorRol } from '../components/landing/ModulosPorRol'
 import { ParaClubes } from '../components/landing/ParaClubes'
 import { PortalVapor } from '../components/landing/PortalVapor'
+import { TelefonoHelice } from '../components/landing/TelefonoHelice'
 import { PreguntasFrecuentes } from '../components/landing/PreguntasFrecuentes'
 import { usePreferenciasLanding } from '../components/landing/hooks/usePreferenciasLanding'
 import { useDocumentoLanding, useScrollSuave } from '../components/landing/scroll/scrollSuave'
@@ -36,7 +36,7 @@ function Home() {
       <main id="contenido">
         <HeroMuseo reducido={reducido} completo={completo} onIniciarSesion={iniciarSesion} />
         <PortalVapor reducido={reducido} ligero={movil} />
-        <EnLaMano completo={completo} />
+        <TelefonoHelice completo={completo} reducido={reducido} />
         <ModulosPorRol completo={completo} />
         <ComoFunciona />
         <Cifras completo={completo} reducido={reducido} />

@@ -81,6 +81,17 @@ describe('Landing Athlety', () => {
     expect(portal.querySelector('canvas')).toBeNull();
   });
 
+  it('pantalla 3: con movimiento reducido es un carrusel; los chips cambian la vista del teléfono', async () => {
+    const { container } = renderLanding();
+    const app = container.querySelector('#app');
+    expect(app.querySelector('canvas')).toBeNull();
+    const chips = within(app).getByRole('group', { name: 'Vistas del socio' });
+    expect(within(chips).getByRole('button', { name: /Reservar/ })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(within(chips).getByRole('button', { name: 'QR de acceso' }));
+    expect(within(chips).getByRole('button', { name: /QR de acceso/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(app).getByRole('img', { name: /Código QR de acceso del socio/ })).toBeInTheDocument();
+  });
+
   it('el footer acredita los modelos 3D (CC BY 4.0) con su autor', () => {
     renderLanding();
     const footer = screen.getByRole('contentinfo');

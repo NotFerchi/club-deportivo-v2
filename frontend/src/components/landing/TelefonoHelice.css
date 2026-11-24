@@ -1,0 +1,176 @@
+/* TelefonoHelice — pantalla 3, fondo claro. Solo tokens de src/styles/tokens.css */
+
+.helice {
+    background: var(--gradient-landing-claro);
+    color: var(--navy-900);
+}
+
+/* ── Escritorio: escena fijada, un tramo de 100vh por vista ─────── */
+.helice__pista {
+    position: relative;
+    height: calc(var(--tramos, 5) * 100vh);
+}
+
+.helice__escena {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+}
+
+.helice__lienzo {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s var(--ease-out-landing);
+}
+
+.helice__escena--lista .helice__lienzo {
+    opacity: 1;
+}
+
+/* Etiquetas de vidrio a la derecha, fuera del radio de la hélice; la vista actual resalta y
+   muestra su texto */
+.helice__etiquetas {
+    position: absolute;
+    top: 50%;
+    right: clamp(var(--space-24), 6vw, 96px);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transform: translateY(-50%);
+}
+
+.helice__etiqueta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    opacity: 0.45;
+    transform: translateX(var(--space-8));
+    transition:
+        opacity 0.5s var(--ease-out-landing),
+        transform 0.5s var(--ease-out-landing);
+}
+
+.helice__etiqueta--activa {
+    opacity: 1;
+    transform: none;
+}
+
+.helice__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-6);
+    box-shadow: var(--ui-shadow-md);
+}
+
+.helice__punto {
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--ui-radius-pill);
+}
+
+.helice__punto--reservas {
+    background: var(--gradient-reservas);
+}
+
+.helice__punto--clases {
+    background: var(--gradient-clases);
+}
+
+.helice__punto--torneos {
+    background: var(--gradient-torneos);
+}
+
+.helice__punto--accesos {
+    background: var(--gradient-accesos);
+}
+
+.helice__punto--ludoteca {
+    background: var(--gradient-ludoteca);
+}
+
+.helice__etiqueta-texto {
+    max-width: 24ch;
+    max-height: 0;
+    overflow: hidden;
+    color: var(--slate-600);
+    font: var(--font-body-sm);
+    opacity: 0;
+    transition:
+        max-height 0.5s var(--ease-out-landing),
+        opacity 0.5s var(--ease-out-landing);
+}
+
+.helice__etiqueta--activa .helice__etiqueta-texto {
+    max-height: 4.5em;
+    opacity: 1;
+}
+
+/* ── Celular / movimiento reducido: carrusel + banda de texto ───── */
+.helice__carrusel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-24);
+    padding: var(--space-48) 0;
+    overflow: hidden;
+}
+
+.helice__banda {
+    width: 100%;
+    overflow: hidden;
+}
+
+.helice__banda-pista {
+    display: flex;
+    width: max-content;
+    animation: helice-banda 22s linear infinite;
+}
+
+.helice__banda-pista span {
+    color: var(--navy-900);
+    font: var(--font-display-landing-md);
+    font-weight: 800;
+    letter-spacing: var(--tracking-display-landing);
+    white-space: pre;
+}
+
+.helice__banda--quieta .helice__banda-pista {
+    animation: none;
+}
+
+@keyframes helice-banda {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.helice__telefono-imagen {
+    width: min(260px, 70vw);
+}
+
+.helice__chips {
+    max-width: calc(100% - var(--space-32));
+}
+
+.helice__texto {
+    max-width: 32ch;
+    margin: 0;
+    padding: 0 var(--space-16);
+    color: var(--slate-600);
+    font: var(--font-body-lg);
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .helice__banda-pista {
+        animation: none;
+    }
+}

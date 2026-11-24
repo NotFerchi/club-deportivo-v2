@@ -11,6 +11,7 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 import svgLogo from '../../../assets/brand/athlety-principal-A-simbolo-blanco.svg?raw';
 import { GLSL_MOSAICO } from '../fondo/shaderMosaico';
 import { leerToken } from '../leerToken';
+import { CalidadAdaptativa, DPR_MAXIMO } from './calidadAdaptativa';
 import { extruirSvg } from './extruirSvg';
 import { cargarModelo } from './modelosGlb';
 import { crearBalon, crearGallito, crearPala, crearPaloGolf, crearPelotaTenis, crearRaqueta, liberar } from './objetos';
@@ -285,28 +286,6 @@ function Postproceso() {
 
   // Prioridad 1: este cuadro reemplaza al render normal de r3f
   useFrame((_, delta) => compositor.render(delta), 1);
-  return null;
-}
-
-/** Por debajo de estos FPS (promedio de 60 cuadros) se baja el dpr un paso, hasta 1. */
-const FPS_MINIMOS = 50;
-const DPR_MAXIMO = 1.5;
-
-/** Calidad adaptativa: baja la resolución del canvas si la GPU no sostiene los FPS. */
-function CalidadAdaptativa() {
-  const setDpr = useThree((estado) => estado.setDpr);
-  const medicion = useRef({ cuadros: 0, tiempo: 0, dpr: DPR_MAXIMO });
-  useFrame((estado, delta) => {
-    const m = medicion.current;
-    m.cuadros += 1;
-    m.tiempo += delta;
-    if (m.cuadros < 60) return;
-    const fps = m.cuadros / m.tiempo;
-    m.cuadros = 0;
-    m.tiempo = 0;
-    const actual = estado.viewport.dpr;
-    if (fps < FPS_MINIMOS && actual > 1) setDpr(Math.max(1, actual - 0.25));
-  });
   return null;
 }
 

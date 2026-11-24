@@ -21,13 +21,16 @@
 
 - **Desenfoque de profundidad:** está implementado pero **apagado**. Con él, la escena bajaba a 42 FPS en 1920×1080 a 2x. Se activa con `POSTPROCESO.desenfoque` en `EscenaMuseo.jsx`.
 - **Objetos 3D:** la raqueta, el palo de golf, la pelota de tenis y el balón son modelos GLB CC BY (ver `creditos.md`). La pala y el gallito siguen procedurales porque no hay modelo con licencia libre.
-- **Órbita de "Para clubes":** el logo central es la imagen SVG y la órbita está hecha en CSS 3D. No usa un segundo canvas WebGL, para no sumar otro contexto.
+- **Órbita de "Para clubes":** el logo central es la imagen SVG y la órbita está hecha en CSS 3D. No usa otro canvas WebGL, para no sumar contextos.
+- **Pantalla 3 (teléfono y hélice):** usa un segundo canvas WebGL, que solo se monta al acercarse. El del hero deja de dibujar cuando la cortina lo cubre, así que nunca se dibujan las dos escenas a la vez. El teléfono es procedural (`RoundedBoxGeometry`) porque no había un modelo de teléfono. La hélice tiene 1.5 vueltas y su frente va al 60 % de opacidad para no tapar la pantalla.
+- **Objetos de la pantalla 2:** son renders WebP de los mismos modelos, con fondo transparente. No son 3D en vivo.
 - **Visión multiclub:** "Para clubes" es una sección de **visión**. Aclara que hoy Athlety opera un club a la vez; el modo multiclub no existe en la app.
-- **Celular y movimiento reducido:** no hay pin ni scroll horizontal. Las escenas fijadas pasan a secciones apiladas con fade.
+- **Celular y movimiento reducido:** no hay pin ni scroll horizontal. Las escenas fijadas pasan a secciones apiladas con fade. En la pantalla 3, el teléfono es una imagen con carrusel y chips, y el texto es una banda: se desplaza en celular y queda quieta con movimiento reducido.
 - **Vapor del cierre:** el ciclo hasta "athlety" dura unos 27 s, igual que en la especificación original del hero. Si se quiere más corto, se ajusta con `FASES` en `vapor/motorVapor.js`.
 
 ## Fuera del alcance de esta rama
 
 - **CSS viejo:** `frontend/css/main.css` y `frontend/css/home.css` ya no los importa nadie, pero se dejaron en el repo. Su borrado va en un `chore/` aparte, como se acordó.
 - **Título de la pestaña:** `index.html` sigue con el título "Club Deportivo" para toda la app. No se cambió porque afecta a más pantallas que la landing.
+- **Favicon:** `index.html` no declara ninguno, así que el navegador pide `/favicon.ico` y recibe un 404. Pasa en toda la app; no es de la landing.
 - **Advertencia de ESLint:** `FocusList.jsx` tiene una advertencia de `eslint-disable` sin uso. Es anterior a esta rama.

@@ -326,6 +326,12 @@
     /* texto destacado del hero: plata → celeste (background-clip: text) */
     --gradient-texto-plata-celeste: linear-gradient(100deg, var(--slate-200) 0%, var(--white) 35%, var(--sky-300) 100%);
     --tracking-display-landing: -0.04em;
+    /* palabras del cilindro (pantalla 3): 800, mayúsculas, estrechadas a 0.85 */
+    --font-palabra-landing: 800 clamp(64px, 18vw, 140px)/1 var(--font-sans);
+    --tracking-palabra-landing: -0.03em;
+    --compresion-palabra-landing: 0.85;
+    /* bloques del acto 2 de la pantalla 3 (mayúsculas) */
+    --font-bloque-landing: 700 22px/1.25 var(--font-sans);
 
     /* ─── MOVIMIENTO ─────────────────────────────────────────── */
     --ease-out-landing: cubic-bezier(0.22, 1, 0.36, 1);

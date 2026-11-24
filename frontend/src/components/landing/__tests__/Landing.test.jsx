@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Home from '../../../pages/Home';
 import { brand } from '../../../config/brand';
+import { VISTAS_SOCIO } from '../vistasSocio';
 
 // prefers-reduced-motion simulado: la landing debe renderizar la versión estática (sin 3D,
 // sin vapor, sin pin) y sin errores en jsdom.
@@ -81,12 +82,15 @@ describe('Landing Athlety', () => {
     expect(portal.querySelector('canvas')).toBeNull();
   });
 
-  it('pantalla 3: con movimiento reducido es un carrusel; los chips cambian la vista del teléfono', async () => {
+  it('pantalla 3: con movimiento reducido es un carrusel con banda y bloques apilados; los chips cambian la vista', async () => {
     const { container } = renderLanding();
     const app = container.querySelector('#app');
     expect(app.querySelector('canvas')).toBeNull();
+    expect(app.querySelector('.cilindro__banda--quieta')).toHaveTextContent('ATHLETY · RESERVA · ENTRENA · COMPITE · ENTRA');
+    for (const v of VISTAS_SOCIO) expect(within(app).getByText(v.bloque[0])).toBeInTheDocument();
     const chips = within(app).getByRole('group', { name: 'Vistas del socio' });
-    expect(within(chips).getByRole('button', { name: /Reservar/ })).toHaveAttribute('aria-pressed', 'true');
+    // Arranca en el inicio del socio, como ATHLETY en la escena 3D
+    expect(within(chips).getByRole('button', { name: /Estado de cuenta/ })).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(within(chips).getByRole('button', { name: 'QR de acceso' }));
     expect(within(chips).getByRole('button', { name: /QR de acceso/ })).toHaveAttribute('aria-pressed', 'true');
     expect(within(app).getByRole('img', { name: /Código QR de acceso del socio/ })).toBeInTheDocument();

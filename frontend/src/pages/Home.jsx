@@ -10,7 +10,7 @@ import { LandingNav } from '../components/landing/LandingNav'
 import { ModulosPorRol } from '../components/landing/ModulosPorRol'
 import { ParaClubes } from '../components/landing/ParaClubes'
 import { PortalVapor } from '../components/landing/PortalVapor'
-import { TelefonoHelice } from '../components/landing/TelefonoHelice'
+import { TelefonoCilindro } from '../components/landing/TelefonoCilindro'
 import { PreguntasFrecuentes } from '../components/landing/PreguntasFrecuentes'
 import { usePreferenciasLanding } from '../components/landing/hooks/usePreferenciasLanding'
 import { useDocumentoLanding, useScrollSuave } from '../components/landing/scroll/scrollSuave'
@@ -36,7 +36,7 @@ function Home() {
       <main id="contenido">
         <HeroMuseo reducido={reducido} completo={completo} onIniciarSesion={iniciarSesion} />
         <PortalVapor reducido={reducido} ligero={movil} />
-        <TelefonoHelice completo={completo} reducido={reducido} />
+        <TelefonoCilindro completo={completo} reducido={reducido} />
         <ModulosPorRol completo={completo} />
         <ComoFunciona />
         <Cifras completo={completo} reducido={reducido} />

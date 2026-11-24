@@ -82,12 +82,16 @@ describe('Landing Athlety', () => {
     expect(portal.querySelector('canvas')).toBeNull();
   });
 
-  it('pantalla 3: con movimiento reducido es un carrusel con banda y bloques apilados; los chips cambian la vista', async () => {
+  it('pantalla 3: con movimiento reducido es un carrusel con banda y pasos apilados; los chips cambian la vista', async () => {
     const { container } = renderLanding();
     const app = container.querySelector('#app');
     expect(app.querySelector('canvas')).toBeNull();
     expect(app.querySelector('.cilindro__banda--quieta')).toHaveTextContent('ATHLETY · RESERVA · ENTRENA · COMPITE · ENTRA');
-    for (const v of VISTAS_SOCIO) expect(within(app).getByText(v.bloque[0])).toBeInTheDocument();
+    for (const [i, v] of VISTAS_SOCIO.entries()) {
+      expect(within(app).getByText(v.paso.apoyo)).toBeInTheDocument();
+      expect(within(app).getByText(v.paso.clave)).toHaveClass('cilindro__clave');
+      expect(within(app).getByText(new RegExp(`0${i + 1} / 05 · ${v.paso.etiqueta}`))).toBeInTheDocument();
+    }
     const chips = within(app).getByRole('group', { name: 'Vistas del socio' });
     // Arranca en el inicio del socio, como ATHLETY en la escena 3D
     expect(within(chips).getByRole('button', { name: /Estado de cuenta/ })).toHaveAttribute('aria-pressed', 'true');

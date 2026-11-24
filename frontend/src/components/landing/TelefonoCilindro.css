@@ -30,19 +30,123 @@
     opacity: 1;
 }
 
-/* Acto 2: bloques de 2–3 renglones a un lado del teléfono; se arman (BloqueScramble) y se
-   desvanecen */
-.cilindro__bloque {
+/* Color de cada área: punto, indicador y resplandor (originales) y la palabra clave (texto) */
+.area--reservas {
+    --area-degradado: var(--gradient-reservas);
+    --area-texto: var(--gradient-texto-reservas);
+    --area-desde: var(--area-reservas-desde);
+    --area-hasta: var(--area-reservas-hasta);
+}
+
+.area--clases {
+    --area-degradado: var(--gradient-clases);
+    --area-texto: var(--gradient-texto-clases);
+    --area-desde: var(--area-clases-desde);
+    --area-hasta: var(--area-clases-hasta);
+}
+
+.area--torneos {
+    --area-degradado: var(--gradient-torneos);
+    --area-texto: var(--gradient-texto-torneos);
+    --area-desde: var(--area-torneos-desde);
+    --area-hasta: var(--area-torneos-hasta);
+}
+
+.area--accesos {
+    --area-degradado: var(--gradient-accesos);
+    --area-texto: var(--gradient-texto-accesos);
+    --area-desde: var(--area-accesos-desde);
+    --area-hasta: var(--area-accesos-hasta);
+}
+
+.area--ludoteca {
+    --area-degradado: var(--gradient-ludoteca);
+    --area-texto: var(--gradient-texto-ludoteca);
+    --area-desde: var(--area-ludoteca-desde);
+    --area-hasta: var(--area-ludoteca-hasta);
+}
+
+/* ── Acto 2: un paso por beneficio ──────────────────────────────── */
+.cilindro__paso {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+}
+
+.cilindro__etiqueta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin: 0;
+    color: var(--recorrido-color-texto-suave);
+    font: var(--font-paso-etiqueta-landing);
+    letter-spacing: var(--tracking-paso-etiqueta-landing);
+    text-transform: uppercase;
+}
+
+.cilindro__punto {
+    flex: none;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--ui-radius-pill);
+    background: var(--area-degradado);
+}
+
+.cilindro__titulo {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--recorrido-color-texto);
+    font: var(--font-paso-titulo-landing);
+    letter-spacing: var(--tracking-palabra-landing);
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+/* Palabra clave en el degradado de su área */
+.cilindro__clave {
+    background: var(--area-texto);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.cilindro__apoyo {
+    max-width: 34ch;
+    margin: 0;
+    color: var(--recorrido-color-texto-suave);
+    font: var(--font-paso-apoyo-landing);
+}
+
+.cilindro__progreso {
+    display: flex;
+    gap: var(--space-6);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cilindro__segmento {
+    width: var(--space-32);
+    height: var(--space-4);
+    border-radius: var(--ui-radius-pill);
+    background: var(--slate-300);
+}
+
+.cilindro__segmento--actual {
+    background: var(--area-degradado);
+}
+
+/* Escritorio: el paso flota a un lado del teléfono (~40 % del ancho), centrado en vertical; el
+   título se arma (TituloScramble) y el resto aparece con un fundido */
+.cilindro__paso--flotante {
     position: absolute;
     top: 50%;
     z-index: 1;
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    color: var(--recorrido-color-texto);
-    font: var(--font-bloque-landing);
-    text-transform: uppercase;
-    white-space: pre;
+    width: 40vw;
     opacity: 0;
     translate: 0 calc(-50% + var(--space-12));
     transition:
@@ -51,18 +155,61 @@
     pointer-events: none;
 }
 
-.cilindro__bloque--activo {
+.cilindro__paso--flotante.cilindro__paso--activo {
     opacity: 1;
     translate: 0 -50%;
 }
 
-.cilindro__bloque--izquierda {
-    left: clamp(var(--space-24), 9vw, 160px);
+.cilindro__paso--flotante .cilindro__etiqueta,
+.cilindro__paso--flotante .cilindro__apoyo,
+.cilindro__paso--flotante .cilindro__progreso {
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out-landing) 0.25s;
 }
 
-.cilindro__bloque--derecha {
-    right: clamp(var(--space-24), 9vw, 160px);
-    text-align: right;
+.cilindro__paso--activo .cilindro__etiqueta,
+.cilindro__paso--activo .cilindro__apoyo,
+.cilindro__paso--activo .cilindro__progreso {
+    opacity: 1;
+}
+
+.cilindro__paso--izquierda {
+    left: 6vw;
+}
+
+.cilindro__paso--derecha {
+    right: 6vw;
+}
+
+/* Resplandor radial del área detrás del teléfono (debajo del canvas, que es transparente) */
+.cilindro__resplandor {
+    position: absolute;
+    top: 50%;
+    width: min(80vh, 56vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--area-hasta) 42%, transparent) 0%,
+        color-mix(in srgb, var(--area-desde) 18%, transparent) 55%,
+        transparent 100%
+    );
+    opacity: 0;
+    translate: -50% -50%;
+    transition: opacity 0.6s var(--ease-out-landing);
+    pointer-events: none;
+}
+
+.cilindro__resplandor--derecha {
+    left: calc(50% + 15vw);
+}
+
+.cilindro__resplandor--izquierda {
+    left: calc(50% - 15vw);
+}
+
+.cilindro__resplandor--activo {
+    opacity: 1;
 }
 
 /* ── Celular / movimiento reducido: banda detrás del teléfono + bloques apilados ── */
@@ -127,31 +274,15 @@
 .cilindro__apilados {
     display: flex;
     flex-direction: column;
-    gap: var(--space-24);
-    width: min(32ch, calc(100% - var(--space-32)));
+    gap: var(--space-48);
+    width: calc(100% - var(--space-32));
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.cilindro__apilado {
-    display: flex;
-    flex-direction: column;
-    color: var(--recorrido-color-texto);
-    font: var(--font-bloque-landing);
-    text-transform: uppercase;
-    /* texto grande (22px 700): navy al 55 % sobre el fondo claro queda por encima de 3:1 */
-    opacity: 0.55;
-    transition: opacity 0.5s var(--ease-out-landing);
-}
-
-.cilindro__apilado:nth-child(even) {
-    align-self: flex-end;
-    text-align: right;
-}
-
-.cilindro__apilado--activo {
-    opacity: 1;
+.cilindro__apilado .cilindro__titulo {
+    font: var(--font-paso-titulo-landing-movil);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -159,7 +290,8 @@
         animation: none;
     }
 
-    .cilindro__apilado {
+    .cilindro__paso--flotante,
+    .cilindro__resplandor {
         transition: none;
     }
 }

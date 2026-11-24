@@ -193,6 +193,15 @@
     --area-torneos-hasta: #fb7185;
     --area-ludoteca-desde: #a78bfa;
     --area-ludoteca-hasta: #f472b6;
+    --area-accesos-desde: var(--navy-900);
+    --area-accesos-hasta: var(--sky-500);
+    /* Degradado de área para TEXTO sobre fondo claro: el extremo claro baja un tono para quedar
+       ≥ 3:1 sobre #F2F3F5 (texto grande). Puntos, barras y resplandores usan los originales. */
+    --gradient-texto-reservas: linear-gradient(90deg, #1e40af 0%, #0891b2 100%);
+    --gradient-texto-clases: linear-gradient(90deg, #059669 0%, #0d9488 100%);
+    --gradient-texto-torneos: linear-gradient(90deg, #ea580c 0%, #f43f5e 100%);
+    --gradient-texto-accesos: linear-gradient(90deg, var(--navy-900) 0%, #0284c7 100%);
+    --gradient-texto-ludoteca: linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%);
     /* Fieltro de la pelota de tenis del hero (procedural, igual que el modelo GLB) */
     --objeto-tenis-desde: #e9f07c;
     --objeto-tenis-hasta: #cfe048;
@@ -326,8 +335,12 @@
     --font-palabra-landing: 800 clamp(64px, 18vw, 140px)/1 var(--font-sans);
     --tracking-palabra-landing: -0.03em;
     --compresion-palabra-landing: 0.85;
-    /* bloques del acto 2 de la pantalla 3 (mayúsculas) */
-    --font-bloque-landing: 700 22px/1.25 var(--font-sans);
+    /* pasos del acto 2 de la pantalla 3: etiqueta (mayúsculas), título y línea de apoyo */
+    --font-paso-etiqueta-landing: 700 14px/1.2 var(--font-sans);
+    --tracking-paso-etiqueta-landing: 0.08em;
+    --font-paso-titulo-landing: 800 clamp(64px, 5.5vw, 80px)/1.02 var(--font-sans);
+    --font-paso-titulo-landing-movil: 800 clamp(32px, 8.5vw, 44px)/1.05 var(--font-sans);
+    --font-paso-apoyo-landing: 500 clamp(20px, 1.5vw, 22px)/1.45 var(--font-sans);
 
     /* ─── MOVIMIENTO ─────────────────────────────────────────── */
     --ease-out-landing: cubic-bezier(0.22, 1, 0.36, 1);

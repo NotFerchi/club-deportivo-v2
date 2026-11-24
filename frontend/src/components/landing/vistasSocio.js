@@ -6,43 +6,64 @@ import capturaCuenta from '../../assets/img/landing/socio-cuenta.webp';
 
 /**
  * Vistas reales del socio que muestra el teléfono de la pantalla 3. Capturas con datos de
- * demostración (ver docs/landing/creditos.md). `bloque`: renglones del texto que acompaña a la
- * vista en el acto 2 (se arman letra por letra).
+ * demostración (ver docs/landing/creditos.md). `area`: color de la vista (degradado de su área).
+ * `paso`: bloque del acto 2 (etiqueta, título con su palabra `clave` en el degradado del área y
+ * línea de apoyo).
  */
 export const VISTAS_SOCIO = [
   {
     area: 'reservas',
-    bloque: ['Aparta tu cancha', 'en dos toques,', 'sin llamar al club'],
+    paso: {
+      etiqueta: 'Reservas',
+      titulo: 'Aparta tu cancha en dos toques.',
+      clave: 'cancha',
+      apoyo: 'Elige deporte y horario sin llamar al club.',
+    },
     etiqueta: 'Reservar',
-    texto: 'Elige deporte y horario, y tu cancha queda apartada.',
     captura: { src: capturaReservas, alt: 'Pantalla Reservas del socio: Pádel elegido y su reserva de hoy en Pádel 2 a las 18:00' },
   },
   {
     area: 'clases',
-    bloque: ['Inscríbete a clases', 'y evalúa a tus', 'instructores'],
+    paso: {
+      etiqueta: 'Clases',
+      titulo: 'Inscríbete a tu clase favorita.',
+      clave: 'clase',
+      apoyo: 'Revisa horarios y cupo, y evalúa a tus instructores.',
+    },
     etiqueta: 'Clases',
-    texto: 'Inscríbete, revisa horarios y evalúa a tus instructores.',
     captura: { src: capturaClases, alt: 'Pantalla Clases del socio: catálogo del martes con Yoga a las 7:00 y su cupo' },
   },
   {
     area: 'torneos',
-    bloque: ['Compite en torneos', 'y sigue el bracket', 'de cada ronda'],
+    paso: {
+      etiqueta: 'Torneos',
+      titulo: 'Compite y sigue cada ronda.',
+      clave: 'Compite',
+      apoyo: 'Inscríbete, revisa el bracket y lleva a tus invitados.',
+    },
     etiqueta: 'Torneos',
-    texto: 'Inscríbete, sigue el bracket y lleva a tus invitados.',
     captura: { src: capturaTorneos, alt: 'Pantalla Torneos del socio: Torneo Relámpago de Tenis, 28 de noviembre' },
   },
   {
     area: 'accesos',
-    bloque: ['Entra al club', 'con tu código QR'],
+    paso: {
+      etiqueta: 'Acceso',
+      titulo: 'Entra al club con tu QR.',
+      clave: 'QR',
+      apoyo: 'Muéstralo en recepción y listo.',
+    },
     etiqueta: 'QR de acceso',
-    texto: 'Entra al club mostrando tu código en recepción.',
     captura: { src: capturaQr, alt: 'Código QR de acceso del socio número S-0142' },
   },
   {
     area: 'ludoteca',
-    bloque: ['Tu cuenta al día:', 'pagos, sanciones', 'y ludoteca'],
+    paso: {
+      etiqueta: 'Tu cuenta',
+      titulo: 'Tu cuenta, siempre al día.',
+      clave: 'cuenta',
+      apoyo: 'Pagos, sanciones y ludoteca en un solo lugar.',
+    },
     etiqueta: 'Estado de cuenta',
-    texto: 'Tus pagos, sanciones y la ludoteca, al día.',
     captura: { src: capturaCuenta, alt: 'Inicio del socio: al corriente, una reserva hoy, un torneo activo y ludoteca' },
   },
 ];

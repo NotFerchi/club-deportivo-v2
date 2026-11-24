@@ -1,10 +1,10 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chip, ChipRow } from '../ui';
-import { BloqueScramble } from './BloqueScramble';
 import { esRenderPorSoftware } from './hooks/renderPorSoftware';
 import { useEnVista } from './hooks/useEnVista';
 import { cargarMotorScroll } from './scroll/scrollSuave';
 import { TelefonoEnMano } from './TelefonoEnMano';
+import { TituloScramble } from './TituloScramble';
 import { leerTramo, TRAMOS } from './tramosTelefono';
 import { PALABRAS_CILINDRO, TEXTO_BANDA, VISTA_INICIO, VISTAS_SOCIO } from './vistasSocio';
 import './TelefonoCilindro.css';
@@ -17,18 +17,58 @@ const DURACION_SALIDA_MS = 650;
 /** Cambio automático del carrusel (celular). */
 const INTERVALO_CARRUSEL_MS = 3500;
 
+const TOTAL = VISTAS_SOCIO.length;
+const dosCifras = (n) => String(n).padStart(2, '0');
+/** "01 / 05 · RESERVAS" (las mayúsculas las pone el CSS). */
+const etiquetaPaso = (i) => `${dosCifras(i + 1)} / ${dosCifras(TOTAL)} · ${VISTAS_SOCIO[i].paso.etiqueta}`;
+
+/** Título partido alrededor de su palabra clave, que va en el degradado del área (estable: el scramble lo usa de dependencia). */
+const SEGMENTOS = VISTAS_SOCIO.map(({ paso }) => {
+  const i = paso.titulo.indexOf(paso.clave);
+  return [
+    { texto: paso.titulo.slice(0, i) },
+    { texto: paso.clave, className: 'cilindro__clave' },
+    { texto: paso.titulo.slice(i + paso.clave.length) },
+  ].filter((s) => s.texto);
+});
+
+/**
+ * Un paso del acto 2: etiqueta con el punto del área, título (con scramble si `animar`), línea de
+ * apoyo e indicador de 5 segmentos con el actual en el color del área. `decorativo`: oculto a
+ * lectores de pantalla (en escritorio lo anuncia el aria-live de la escena).
+ */
+function PasoActo2({ indice, animar = false, decorativo = false, className = '' }) {
+  const { area, paso } = VISTAS_SOCIO[indice];
+  return (
+    <div className={`cilindro__paso area--${area} ${className}`.trim()} aria-hidden={decorativo || undefined}>
+      <p className="cilindro__etiqueta">
+        <span className="cilindro__punto" aria-hidden="true" />
+        {etiquetaPaso(indice)}
+      </p>
+      <TituloScramble className="cilindro__titulo" segmentos={SEGMENTOS[indice]} activo={animar} />
+      <p className="cilindro__apoyo">{paso.apoyo}</p>
+      <ol className="cilindro__progreso" aria-hidden="true">
+        {VISTAS_SOCIO.map((v, j) => (
+          <li key={v.area} className={`cilindro__segmento${j === indice ? ' cilindro__segmento--actual' : ''}`} />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 /** Texto para lectores de pantalla del momento actual de la escena. */
 function anunciar({ palabra, bloqueVisible, vista }) {
   const v = VISTAS_SOCIO[vista];
-  if (bloqueVisible >= 0) return `${v.bloque.join(' ')}. ${v.captura.alt}.`;
+  if (bloqueVisible >= 0) return `${etiquetaPaso(bloqueVisible)}. ${v.paso.titulo} ${v.paso.apoyo} ${v.captura.alt}.`;
   const n = Math.min(PALABRAS_CILINDRO.length - 1, Math.round(palabra));
   return `${PALABRAS_CILINDRO[n].palabra}. ${v.captura.alt}.`;
 }
 
 /**
  * Escritorio: escena fijada (TRAMOS de 100vh). Acto 1: las palabras suben en un rodillo detrás
- * del teléfono y cada una, al quedar centrada, cambia su pantalla. Acto 2: el teléfono gira y se acerca, acompañado de
- * un bloque de texto por beneficio que alterna izquierda y derecha.
+ * del teléfono y cada una, al quedar centrada, cambia su pantalla. Acto 2: el teléfono gira y se
+ * acerca, acompañado de un paso por beneficio que alterna izquierda y derecha, con un resplandor
+ * del color del área detrás del teléfono.
  */
 function TelefonoFijado() {
   const pistaRef = useRef(null);
@@ -54,6 +94,7 @@ function TelefonoFijado() {
           const nuevo = leerTramo(progress);
           setMomento((actual) =>
             actual.vista === nuevo.vista &&
+            actual.bloque === nuevo.bloque &&
             actual.bloqueVisible === nuevo.bloqueVisible &&
             Math.round(actual.palabra) === Math.round(nuevo.palabra)
               ? actual
@@ -71,6 +112,16 @@ function TelefonoFijado() {
   return (
     <div ref={pistaRef} className="cilindro__pista" style={{ '--tramos': TRAMOS.acto1 + TRAMOS.acto2 }}>
       <div className={`cilindro__escena${listo ? ' cilindro__escena--lista' : ''}`}>
+        {/* Resplandor del área detrás del teléfono (que va del lado contrario al paso) */}
+        {VISTAS_SOCIO.map((v, i) => (
+          <span
+            key={v.area}
+            aria-hidden="true"
+            className={`cilindro__resplandor area--${v.area} cilindro__resplandor--${i % 2 === 0 ? 'derecha' : 'izquierda'}${
+              momento.bloque === i ? ' cilindro__resplandor--activo' : ''
+            }`}
+          />
+        ))}
         {cerca && (
           <Suspense fallback={null}>
             <EscenaTelefono
@@ -85,12 +136,14 @@ function TelefonoFijado() {
         )}
 
         {VISTAS_SOCIO.map((v, i) => (
-          <BloqueScramble
+          <PasoActo2
             key={v.area}
-            lineas={v.bloque}
-            activo={momento.bloqueVisible === i}
-            className={`cilindro__bloque cilindro__bloque--${i % 2 === 0 ? 'izquierda' : 'derecha'}`}
-            claseActiva="cilindro__bloque--activo"
+            indice={i}
+            decorativo
+            animar={momento.bloqueVisible === i}
+            className={`cilindro__paso--flotante cilindro__paso--${i % 2 === 0 ? 'izquierda' : 'derecha'}${
+              momento.bloqueVisible === i ? ' cilindro__paso--activo' : ''
+            }`}
           />
         ))}
 
@@ -105,7 +158,7 @@ function TelefonoFijado() {
 /**
  * Celular, movimiento reducido o WebGL por software: las palabras como banda que se desplaza
  * detrás del teléfono (imagen con las capturas en carrusel; quieta con movimiento reducido),
- * chips para elegir la vista y los bloques apilados.
+ * chips para elegir la vista y los pasos apilados.
  */
 function TelefonoCarrusel({ reducido }) {
   const raizRef = useRef(null);
@@ -168,9 +221,7 @@ function TelefonoCarrusel({ reducido }) {
       <ul className="cilindro__apilados">
         {VISTAS_SOCIO.map((v, i) => (
           <li key={v.area} className={`cilindro__apilado${i === indice ? ' cilindro__apilado--activo' : ''}`}>
-            {v.bloque.map((linea) => (
-              <span key={linea}>{linea}</span>
-            ))}
+            <PasoActo2 indice={i} />
           </li>
         ))}
       </ul>
@@ -181,7 +232,7 @@ function TelefonoCarrusel({ reducido }) {
 /**
  * 3 · Athlety en el celular del socio (#app). Acto 1: ATHLETY → RESERVA → ENTRENA → COMPITE →
  * ENTRA suben una a una en un rodillo detrás del teléfono 3D, que muestra la vista real de cada
- * una. Acto 2: el teléfono solo, con un bloque de texto por beneficio.
+ * una. Acto 2: el teléfono solo, con un paso por beneficio (etiqueta, título y apoyo).
  */
 export function TelefonoCilindro({ completo, reducido }) {
   // Con WebGL por software (SwiftShader, llvmpipe) la escena no alcanza los FPS: carrusel

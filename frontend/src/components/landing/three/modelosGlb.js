@@ -16,6 +16,8 @@
  *              token  - token de color (p. ej. --area-reservas-desde) y su respaldo
  *              fuerza - 0 → color original, 1 → color del token (quita la textura de color)
  *              rugosidad - (opcional) rugosidad fija; quita el mapa de rugosidad del modelo
+ *              textura   - (opcional) con fuerza 1, conserva la textura de color y solo cambia el
+ *                          color base que la multiplica
  *
  * La pala (Socios) y el gallito (Ludoteca) siguen procedurales: no hay modelo con licencia libre.
  */
@@ -53,7 +55,10 @@ export const MODELOS_GLB = {
   },
   tenis: {
     partes: [{ url: urlTenis, alto: 1.3 }],
-    tintes: { '*': AREA.clases(0.35) },
+    // Amarillo verdoso de origen → verde de Clases (nunca lima). La base (lambert1) pierde su
+    // textura amarilla; la capa de felpa (lambert3) conserva su textura y solo cambia de color,
+    // así siguen las fibras y el relieve de la costura.
+    tintes: { lambert1: AREA.clases(1), lambert3: { ...AREA.clases(1), textura: true } },
   },
   balon: {
     partes: [{ url: urlBalon, alto: 1.9 }],
@@ -99,7 +104,9 @@ function tenir(objeto, tintes) {
       const tinte = tintes[material.name] ?? tintes['*'];
       if (!tinte) continue;
       const color = new Color(leerToken(tinte.token, tinte.respaldo));
-      if (tinte.fuerza >= 1) {
+      if (tinte.fuerza >= 1 && tinte.textura) {
+        material.color.copy(color);
+      } else if (tinte.fuerza >= 1) {
         material.map?.dispose();
         material.map = null;
         material.color.copy(color);

@@ -33,7 +33,7 @@ Los cinco tienen licencia **CC BY 4.0**, que exige atribución visible. Por eso 
 |---|---|---|---|---|
 | `balon.glb` (572 kB) | BASKETBALL AND1 XCELERATE | Mikhail Kadilnikov | [sketchfab.com/MikhailKadilnikov](https://sketchfab.com/3d-models/basketball-and1-xcelerate-fb622d6d508044a4b312f08fec445215) | Simplificado de 20 784 a 9 512 triángulos, meshopt, texturas WebP de 1024 px y tinte de Torneos al 25 %. |
 | `raqueta.glb` (314 kB) | Raqueta de ping pong | GIYWBY | [sketchfab.com/GIYWBY](https://sketchfab.com/3d-models/raqueta-de-ping-pong-2531d5a1d03f46e0a0dbc5d9fd1e416f) | Meshopt y texturas WebP de 512 px. La goma roja pasa al azul de Reservas y la negra al navy de la marca. |
-| `tenis.glb` (314 kB) | Tennis Ball | Tentrox | [sketchfab.com/sudharsanme](https://sketchfab.com/3d-models/tennis-ball-edc344dcc65440ea97b5eae84f1957a4) | Meshopt, texturas WebP de 512 px y tinte de Clases al 35 %. |
+| `tenis.glb` (314 kB) | Tennis Ball | Tentrox | [sketchfab.com/sudharsanme](https://sketchfab.com/3d-models/tennis-ball-edc344dcc65440ea97b5eae84f1957a4) | Meshopt y texturas WebP de 512 px. Se recoloreó del amarillo verdoso original al verde de Clases (nunca lima). |
 | `palo-golf.glb` (47 kB) | Golf club Iron | real_slimshady | [sketchfab.com/real_slimshady](https://sketchfab.com/3d-models/golf-club-iron-dc748ddd268c4acab25c54c4048b3912) | Meshopt y texturas WebP. |
 | `pelota-golf.glb` (114 kB) | Golf Ball | Scott VanArsdale | [sketchfab.com/vanart](https://sketchfab.com/3d-models/golf-ball-b0b50a16aa5d431e8ed799c1a413025c) | Meshopt y texturas WebP de 512 px. |
 

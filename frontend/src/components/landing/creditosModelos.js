@@ -23,7 +23,7 @@ export const CREDITOS_MODELOS = [
     titulo: 'Tennis Ball',
     autor: 'Tentrox',
     urlAutor: 'https://sketchfab.com/sudharsanme',
-    cambios: 'optimizado y con tinte de Clases',
+    cambios: 'optimizado y recoloreado al verde de Clases',
   },
   {
     titulo: 'Golf club Iron',

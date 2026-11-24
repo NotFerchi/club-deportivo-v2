@@ -21,12 +21,13 @@ const INTERVALO_CARRUSEL_MS = 3500;
 function anunciar({ palabra, bloqueVisible, vista }) {
   const v = VISTAS_SOCIO[vista];
   if (bloqueVisible >= 0) return `${v.bloque.join(' ')}. ${v.captura.alt}.`;
-  return `${PALABRAS_CILINDRO[Math.round(palabra)].palabra}. ${v.captura.alt}.`;
+  const n = Math.min(PALABRAS_CILINDRO.length - 1, Math.round(palabra));
+  return `${PALABRAS_CILINDRO[n].palabra}. ${v.captura.alt}.`;
 }
 
 /**
- * Escritorio: escena fijada (TRAMOS de 100vh). Acto 1: las palabras pasan por el cilindro detrás
- * del teléfono y cada una cambia su pantalla. Acto 2: el teléfono gira y se acerca, acompañado de
+ * Escritorio: escena fijada (TRAMOS de 100vh). Acto 1: las palabras suben en un rodillo detrás
+ * del teléfono y cada una, al quedar centrada, cambia su pantalla. Acto 2: el teléfono gira y se acerca, acompañado de
  * un bloque de texto por beneficio que alterna izquierda y derecha.
  */
 function TelefonoFijado() {
@@ -179,7 +180,7 @@ function TelefonoCarrusel({ reducido }) {
 
 /**
  * 3 · Athlety en el celular del socio (#app). Acto 1: ATHLETY → RESERVA → ENTRENA → COMPITE →
- * ENTRA pasan una a una por un cilindro detrás del teléfono 3D, que muestra la vista real de cada
+ * ENTRA suben una a una en un rodillo detrás del teléfono 3D, que muestra la vista real de cada
  * una. Acto 2: el teléfono solo, con un bloque de texto por beneficio.
  */
 export function TelefonoCilindro({ completo, reducido }) {

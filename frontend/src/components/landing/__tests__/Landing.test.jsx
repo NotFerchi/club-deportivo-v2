@@ -106,8 +106,15 @@ describe('Landing Athlety', () => {
     expect(modulos.querySelector('.modulos__pila')).toBeNull();
     const tarjetas = within(modulos).getAllByRole('article');
     expect(tarjetas).toHaveLength(4);
-    ['01. Recepción', '02. Instructor', '03. Coordinador', '04. Administración'].forEach((etiqueta, i) => {
+    [
+      ['01. Recepción', 'athlety.app/recepcion'],
+      ['02. Instructor', 'athlety.app/instructor'],
+      ['03. Coordinador', 'athlety.app/coordinador'],
+      ['04. Administración', 'athlety.app/admin'],
+    ].forEach(([etiqueta, url], i) => {
       expect(within(tarjetas[i]).getByText(etiqueta)).toBeInTheDocument();
+      // La captura completa dentro de una ventana de navegador con su URL
+      expect(within(tarjetas[i]).getByText(url)).toBeInTheDocument();
       expect(within(tarjetas[i]).getByRole('img')).toHaveAttribute('alt');
     });
   });

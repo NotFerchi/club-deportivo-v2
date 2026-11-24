@@ -24,59 +24,66 @@
     letter-spacing: var(--tracking-display-landing);
 }
 
-/* ── Tarjeta de rol: captura de fondo, velo navy y texto abajo a la izquierda ── */
+/* ── Tarjeta de rol: texto (~35 %) y la captura completa en una ventana (~65 %) ── */
 .modulos__tarjeta {
     --rol-color: var(--color-sky);
+    --rol-desde: var(--navy-700);
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+    grid-template-areas: 'texto ventana';
+    align-items: center;
+    gap: var(--space-48);
     overflow: hidden;
+    padding: var(--space-48);
     border-radius: var(--ui-radius-card);
-    background: var(--navy-950);
+    border: var(--glass-navy-border);
+    /* Degradado muy suave del color del área sobre navy */
+    background:
+        radial-gradient(ellipse 70% 80% at 0% 0%, color-mix(in srgb, var(--rol-color) 20%, transparent) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 70% at 100% 100%, color-mix(in srgb, var(--rol-desde) 28%, transparent) 0%, transparent 70%),
+        var(--navy-950);
     box-shadow: var(--ui-shadow-lg);
     color: var(--on-photo-text);
 }
 
+.modulos__tarjeta--texto-derecha {
+    grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+    grid-template-areas: 'ventana texto';
+}
+
+.modulos__tarjeta--texto-derecha {
+    background:
+        radial-gradient(ellipse 70% 80% at 100% 0%, color-mix(in srgb, var(--rol-color) 20%, transparent) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 70% at 0% 100%, color-mix(in srgb, var(--rol-desde) 28%, transparent) 0%, transparent 70%),
+        var(--navy-950);
+}
+
 .modulos__tarjeta--accesos {
     --rol-color: var(--area-accesos-hasta);
+    --rol-desde: var(--area-accesos-desde);
 }
 
 .modulos__tarjeta--clases {
     --rol-color: var(--area-clases-hasta);
+    --rol-desde: var(--area-clases-desde);
 }
 
 .modulos__tarjeta--torneos {
     --rol-color: var(--area-torneos-hasta);
+    --rol-desde: var(--area-torneos-desde);
 }
 
 .modulos__tarjeta--reservas {
     --rol-color: var(--area-reservas-hasta);
-}
-
-.modulos__fondo {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-}
-
-/* Degradado navy de abajo hacia arriba para que el texto se lea sobre la captura */
-.modulos__velo {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        0deg,
-        color-mix(in srgb, var(--navy-950) 96%, transparent) 0%,
-        color-mix(in srgb, var(--navy-950) 86%, transparent) 38%,
-        color-mix(in srgb, var(--navy-950) 30%, transparent) 68%,
-        transparent 88%
-    );
+    --rol-desde: var(--area-reservas-desde);
 }
 
 /* Se oscurece al quedar detrás (opacidad animada por el scroll stack) */
 .modulos__sombra {
     position: absolute;
     inset: 0;
+    z-index: 2;
     background: var(--navy-950);
     opacity: 0;
     pointer-events: none;
@@ -84,8 +91,8 @@
 
 .modulos__contador {
     position: absolute;
-    top: var(--space-24);
-    right: var(--space-32);
+    top: var(--space-20);
+    right: var(--space-24);
     color: var(--on-photo-text-soft);
     font: var(--font-label-sm);
     letter-spacing: var(--tracking-rol-etiqueta-landing);
@@ -93,14 +100,10 @@
 }
 
 .modulos__texto {
-    position: absolute;
-    right: var(--space-32);
-    bottom: var(--space-32);
-    left: var(--space-32);
+    grid-area: texto;
     display: flex;
     flex-direction: column;
-    gap: var(--space-12);
-    max-width: 44rem;
+    gap: var(--space-16);
 }
 
 .modulos__etiqueta {
@@ -119,16 +122,62 @@
     text-wrap: balance;
 }
 
-/* Dos renglones de descripción en blanco al 75 % */
 .modulos__descripcion {
-    display: -webkit-box;
     margin: 0;
-    overflow: hidden;
     color: color-mix(in srgb, var(--white) 75%, transparent);
     font: var(--font-lead-landing);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+}
+
+/* Ventana de navegador: barra con 3 puntos y la URL; la captura completa, sin recortar */
+.modulos__ventana {
+    grid-area: ventana;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--ui-radius-xl);
+    border: var(--glass-navy-border);
+    background: var(--navy-900);
+    box-shadow: 0 24px 60px color-mix(in srgb, var(--navy-950) 55%, transparent);
+}
+
+.modulos__barra-ventana {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    padding: var(--space-10) var(--space-16);
+    background: color-mix(in srgb, var(--white) 6%, var(--navy-900));
+}
+
+.modulos__puntos {
+    display: flex;
+    gap: var(--space-6);
+}
+
+.modulos__puntos span {
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--ui-radius-pill);
+    background: var(--on-photo-fill-strong);
+}
+
+.modulos__url {
+    flex: 1;
+    max-width: 60%;
+    margin: 0 auto;
+    padding: var(--space-2) var(--space-16);
+    border-radius: var(--ui-radius-pill);
+    background: color-mix(in srgb, var(--navy-950) 60%, transparent);
+    color: var(--on-photo-text-soft);
+    font: var(--font-label-sm);
+    text-align: center;
+}
+
+.modulos__captura {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    background: var(--navy-950);
 }
 
 /* ── Escritorio: escena fijada, un tramo de scroll por tarjeta ──── */
@@ -203,9 +252,6 @@
     padding: var(--space-80) var(--space-16);
 }
 
-.modulos__apiladas .modulos__tarjeta {
-    height: clamp(420px, 70vh, 640px);
-}
 
 @media (min-width: 769px) {
     .modulos__apiladas {
@@ -216,10 +262,15 @@
 }
 
 @media (max-width: 768px) {
-    .modulos__texto {
-        right: var(--space-20);
-        bottom: var(--space-20);
-        left: var(--space-20);
+    /* Celular: texto arriba y la ventana con la captura completa debajo */
+    .modulos__tarjeta,
+    .modulos__tarjeta--texto-derecha {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            'texto'
+            'ventana';
+        gap: var(--space-24);
+        padding: var(--space-48) var(--space-20) var(--space-20);
     }
 
     .modulos__contador {

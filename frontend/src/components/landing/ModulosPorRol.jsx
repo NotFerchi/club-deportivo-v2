@@ -7,13 +7,17 @@ import { cargarMotorScroll } from './scroll/scrollSuave';
 import { TituloMascara } from './TituloMascara';
 import './ModulosPorRol.css';
 
+/** Dominio que se muestra en la barra de la ventana de cada captura (solo texto decorativo). */
+export const DOMINIO_VENTANA = 'athlety.app';
+
 /**
- * Una tarjeta por rol: captura real de su vista (datos de demostración) de fondo, etiqueta en el
- * color de su área, título y dos renglones de descripción.
+ * Una tarjeta por rol: etiqueta en el color de su área, título y descripción, y la captura real de
+ * su vista (datos de demostración, 1440×900) completa dentro de una ventana de navegador.
  */
 export const ROLES = [
   {
     rol: 'Recepción',
+    ruta: 'recepcion',
     area: 'accesos',
     titulo: 'Quién entra, quién sale y quién está.',
     descripcion: 'Entradas y salidas con QR, visitas y pases de un día, y la ludoteca con su aforo en tiempo real.',
@@ -21,6 +25,7 @@ export const ROLES = [
   },
   {
     rol: 'Instructor',
+    ruta: 'instructor',
     area: 'clases',
     titulo: 'Su agenda del día, en un toque.',
     descripcion: 'El cupo de cada clase, el pase de lista y las métricas de sus clases.',
@@ -28,6 +33,7 @@ export const ROLES = [
   },
   {
     rol: 'Coordinador',
+    ruta: 'coordinador',
     area: 'torneos',
     titulo: 'La oferta deportiva, organizada.',
     descripcion: 'Disciplinas, clases, instructores y torneos con bracket, más la evaluación de los socios.',
@@ -35,6 +41,7 @@ export const ROLES = [
   },
   {
     rol: 'Administración',
+    ruta: 'admin',
     area: 'reservas',
     titulo: 'La vista completa del club.',
     descripcion: 'Carga de socios por Excel, sanciones, reportes y espacios, para decidir con datos.',
@@ -52,10 +59,13 @@ const dosCifras = (n) => String(n).padStart(2, '0');
 const TOTAL = dosCifras(ROLES.length);
 
 function TarjetaRol({ rol, indice }) {
+  // Alterna el lado: texto a la izquierda en las pares, a la derecha en las impares
+  const lado = indice % 2 === 0 ? 'texto-izquierda' : 'texto-derecha';
   return (
-    <article className={`modulos__tarjeta modulos__tarjeta--${rol.area}`} aria-labelledby={`modulos-rol-${indice}`}>
-      <img className="modulos__fondo" src={rol.captura.src} alt={rol.captura.alt} loading="lazy" decoding="async" />
-      <div className="modulos__velo" aria-hidden="true" />
+    <article
+      className={`modulos__tarjeta modulos__tarjeta--${rol.area} modulos__tarjeta--${lado}`}
+      aria-labelledby={`modulos-rol-${indice}`}
+    >
       <span className="modulos__contador" aria-hidden="true">{`${dosCifras(indice + 1)} / ${TOTAL}`}</span>
       <div className="modulos__texto">
         <p className="modulos__etiqueta" id={`modulos-rol-${indice}`}>
@@ -64,6 +74,17 @@ function TarjetaRol({ rol, indice }) {
         <h3 className="modulos__titulo">{rol.titulo}</h3>
         <p className="modulos__descripcion">{rol.descripcion}</p>
       </div>
+      <figure className="modulos__ventana">
+        <div className="modulos__barra-ventana" aria-hidden="true">
+          <span className="modulos__puntos">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="modulos__url">{`${DOMINIO_VENTANA}/${rol.ruta}`}</span>
+        </div>
+        <img className="modulos__captura" src={rol.captura.src} alt={rol.captura.alt} loading="lazy" decoding="async" />
+      </figure>
       {/* Se oscurece al quedar detrás de la siguiente (lo anima el scroll stack) */}
       <div className="modulos__sombra" aria-hidden="true" />
     </article>

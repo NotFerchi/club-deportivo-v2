@@ -1,4 +1,4 @@
-/* Cifras — sección 5. Solo tokens */
+/* Cifras — sección 5 (fondo claro, speeding text). Solo tokens */
 
 .cifras {
     overflow: hidden;
@@ -29,18 +29,18 @@
 }
 
 .cifras__lista {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-32);
+    display: flex;
+    flex-direction: column;
     margin: var(--space-48) 0 0;
 }
 
+/* Un renglón por cifra: el número gigante y su etiqueta debajo */
 .cifras__item {
     display: flex;
     flex-direction: column-reverse;
-    gap: var(--space-8);
-    padding-top: var(--space-24);
-    border-top: var(--glass-navy-border);
+    gap: var(--space-12);
+    padding: var(--space-32) 0;
+    border-top: 1px solid color-mix(in srgb, var(--recorrido-color-texto) 14%, transparent);
 }
 
 .cifras__item dd {
@@ -48,10 +48,26 @@
 }
 
 .cifras__numero {
-    font: var(--font-display-landing);
-    font-size: clamp(48px, 7vw, 112px);
+    display: inline-flex;
+    color: var(--recorrido-color-texto);
+    font: var(--font-cifra-landing);
     letter-spacing: var(--tracking-display-landing);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Cada dígito en su caja: el desenfoque y el corrimiento no mueven a los demás */
+.cifras__digito {
+    display: inline-block;
+    will-change: filter, transform;
+}
+
+/* Solo definen los filtros SVG; no ocupan lugar */
+.cifras__filtros {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
 }
 
 .cifras__etiqueta {
@@ -79,7 +95,7 @@
 }
 
 @media (max-width: 768px) {
-    .cifras__lista {
-        grid-template-columns: 1fr;
+    .cifras__numero {
+        font-size: clamp(56px, 17vw, 96px);
     }
 }

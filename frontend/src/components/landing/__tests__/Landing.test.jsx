@@ -112,6 +112,14 @@ describe('Landing Athlety', () => {
     });
   });
 
+  it('cifras: con movimiento reducido muestran el valor final, sin animación, y siguen marcadas como demo', () => {
+    const { container } = renderLanding();
+    const cifras = container.querySelector('#plataforma');
+    const numeros = [...cifras.querySelectorAll('.cifras__numero')].map((n) => n.textContent);
+    expect(numeros).toEqual(['12,480', '3,200', '1,850']);
+    expect(within(cifras).getByText('Cifras ilustrativas de demostración.')).toBeInTheDocument();
+  });
+
   it('el footer acredita los modelos 3D (CC BY 4.0) con su autor', () => {
     renderLanding();
     const footer = screen.getByRole('contentinfo');

@@ -346,6 +346,8 @@
     --tracking-rol-etiqueta-landing: 0.16em;
     --font-rol-titulo-landing: 700 clamp(40px, 3.6vw, 56px)/1.08 var(--font-sans);
     --font-rol-encabezado-landing: 600 clamp(28px, 2.8vw, 40px)/1.05 var(--font-sans);
+    /* cifras de la plataforma (speeding text) */
+    --font-cifra-landing: 800 clamp(96px, 10vw, 140px)/0.95 var(--font-sans);
 
     /* ─── MOVIMIENTO ─────────────────────────────────────────── */
     --ease-out-landing: cubic-bezier(0.22, 1, 0.36, 1);

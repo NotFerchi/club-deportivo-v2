@@ -9,7 +9,7 @@ export const TONOS = {
   app: 0,
   modulos: 1,
   'como-funciona': 0,
-  plataforma: 1,
+  plataforma: 0,
   'para-clubes': 1,
   preguntas: 0,
   contacto: 1,

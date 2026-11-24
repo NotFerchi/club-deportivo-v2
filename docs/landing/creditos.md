@@ -25,31 +25,31 @@ GSAP y Lenis se cargan con `import()` solo en la versión completa de escritorio
 
 ## Modelos 3D
 
-### Modelos descargados (CC BY 4.0)
+### Modelos descargados
 
-Los cinco tienen licencia **CC BY 4.0**, que exige atribución visible. Por eso los créditos también aparecen en la página, en una línea desplegable del footer (`LandingFooter.jsx`, datos en `creditosModelos.js`). El footer enlaza la página de cada autor y la licencia; son enlaces de texto y no cargan recursos externos.
+Cuatro tienen licencia **CC BY 4.0**, que exige atribución visible, y la raqueta de tenis tiene licencia **Sketchfab Standard**. Por eso los créditos también aparecen en la página, en una línea desplegable del footer (`LandingFooter.jsx`, datos en `creditosModelos.js`). El footer enlaza la página de cada autor y la licencia; son enlaces de texto y no cargan recursos externos.
 
 | Archivo (`frontend/src/assets/models/`) | Título original | Autor | Fuente | Cambios |
 |---|---|---|---|---|
 | `balon.glb` (572 kB) | BASKETBALL AND1 XCELERATE | Mikhail Kadilnikov | [sketchfab.com/MikhailKadilnikov](https://sketchfab.com/3d-models/basketball-and1-xcelerate-fb622d6d508044a4b312f08fec445215) | Simplificado de 20 784 a 9 512 triángulos, meshopt, texturas WebP de 1024 px y tinte de Torneos al 25 %. |
-| `raqueta.glb` (314 kB) | Raqueta de ping pong | GIYWBY | [sketchfab.com/GIYWBY](https://sketchfab.com/3d-models/raqueta-de-ping-pong-2531d5a1d03f46e0a0dbc5d9fd1e416f) | Meshopt y texturas WebP de 512 px. La goma roja pasa al azul de Reservas y la negra al navy de la marca. |
-| `tenis.glb` (314 kB) | Tennis Ball | Tentrox | [sketchfab.com/sudharsanme](https://sketchfab.com/3d-models/tennis-ball-edc344dcc65440ea97b5eae84f1957a4) | Meshopt y texturas WebP de 512 px. Se recoloreó del amarillo verdoso original al verde de Clases (nunca lima). |
+| `raqueta.glb` (113 kB) | Tails Magnum Mg.05 (Sketchfab Standard) | TerraziCaio | [sketchfab.com/TerraziCaio](https://sketchfab.com/3d-models/tails-magnum-mg05-cfc214c69a534b079bdc31a710a83294) | Meshopt y texturas WebP de 512 px. Colores originales. |
+| `tenis.glb` (314 kB) | Tennis Ball | Tentrox | [sketchfab.com/sudharsanme](https://sketchfab.com/3d-models/tennis-ball-edc344dcc65440ea97b5eae84f1957a4) | Meshopt y texturas WebP de 512 px. Con su color original (amarillo verdoso). |
 | `palo-golf.glb` (47 kB) | Golf club Iron | real_slimshady | [sketchfab.com/real_slimshady](https://sketchfab.com/3d-models/golf-club-iron-dc748ddd268c4acab25c54c4048b3912) | Meshopt y texturas WebP. |
 | `pelota-golf.glb` (114 kB) | Golf Ball | Scott VanArsdale | [sketchfab.com/vanart](https://sketchfab.com/3d-models/golf-ball-b0b50a16aa5d431e8ed799c1a413025c) | Meshopt y texturas WebP de 512 px. |
 
-En total pesan 1.33 MB. Se descargan solo en la versión completa de escritorio, después de que el hero ya dibujó los objetos procedurales. En celular, con movimiento reducido o con WebGL por software no se descargan.
+En total pesan 1.13 MB. Se descargan solo en la versión completa de escritorio, después de que el hero ya dibujó los objetos procedurales. En celular, con movimiento reducido o con WebGL por software no se descargan.
 
 **Cómo se optimizaron.** Con `frontend/scripts/optimizar-modelos.sh`, que usa `@gltf-transform/cli` 4.5.1 por `npx`, sin agregarlo a `package.json`. El decodificador meshopt viene de `three/examples` y va empaquetado en el repo, sin CDN.
 
 **Originales.** Están en `frontend/modelos-fuente/`, que se ignora en git.
 
-### Descartados por licencia
+### Licencia Sketchfab Standard
 
-`tails_magnum_mg.05.glb` (pala de pádel) y `tennis_ball_low-poly_pbr.glb` tienen la licencia *Sketchfab Standard*, que no permite redistribuir el archivo. Un GLB servido en una web se puede descargar, así que no se usan. Se quedaron en `modelos-fuente/`, ignorados en git.
+`tails_magnum_mg.05.glb` (raqueta de tenis) tiene la licencia *Sketchfab Standard*, que no permite redistribuir el archivo como tal; un GLB servido en una web se puede descargar. Se usa por decisión del dueño del proyecto (24/11/2026) y reemplaza a la raqueta de ping pong (CC BY), que ya no se usa. `tennis_ball_low-poly_pbr.glb`, con la misma licencia, no se usa. Los originales están en `modelos-fuente/`, ignorados en git.
 
 ### Procedurales
 
-La **pala de pádel** (Socios) y el **gallito** (Ludoteca) siguen siendo geometría procedural (`three/objetos.js`), con texturas generadas en canvas (`three/texturas.js`). Los procedurales de los demás objetos se quedan como respaldo: se ven mientras carga el GLB o si falla.
+La **pala de pádel** (Socios) y el **gallito** (Ludoteca, corcho celeste de la marca) siguen siendo geometría procedural (`three/objetos.js`), con texturas generadas en canvas (`three/texturas.js`). Los procedurales de los demás objetos se quedan como respaldo: se ven mientras carga el GLB o si falla.
 
 El logo 3D es la extrusión del SVG de la marca (`assets/brand/athlety-principal-A-simbolo-blanco.svg`).
 

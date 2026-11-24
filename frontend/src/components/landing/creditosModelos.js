@@ -1,12 +1,13 @@
 /**
- * Créditos de los modelos 3D con licencia CC BY 4.0 (se muestran en el footer de la landing).
+ * Créditos de los modelos 3D (se muestran en el footer de la landing), con la licencia de cada uno.
  * Solo datos: el footer no debe importar three.js ni los GLB. Misma lista en docs/landing/creditos.md.
  * CC BY pide indicar si hubo cambios: todos se optimizaron (meshopt, texturas WebP) y algunos
  * se recolorearon con el color del área.
  */
-export const LICENCIA_CC_BY = { nombre: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/deed.es' };
+const CC_BY = { nombre: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/deed.es' };
+const SKETCHFAB_STANDARD = { nombre: 'Sketchfab Standard', url: 'https://sketchfab.com/licenses' };
 
-export const CREDITOS_MODELOS = [
+const MODELOS = [
   {
     titulo: 'BASKETBALL AND1 XCELERATE',
     autor: 'Mikhail Kadilnikov',
@@ -14,16 +15,17 @@ export const CREDITOS_MODELOS = [
     cambios: 'optimizado y con tinte de Torneos',
   },
   {
-    titulo: 'Raqueta de ping pong',
-    autor: 'GIYWBY',
-    urlAutor: 'https://sketchfab.com/GIYWBY',
-    cambios: 'optimizado; la goma roja pasa al azul de Reservas',
+    titulo: 'Tails Magnum Mg.05',
+    autor: 'TerraziCaio',
+    urlAutor: 'https://sketchfab.com/TerraziCaio',
+    licencia: SKETCHFAB_STANDARD,
+    cambios: 'optimizado',
   },
   {
     titulo: 'Tennis Ball',
     autor: 'Tentrox',
     urlAutor: 'https://sketchfab.com/sudharsanme',
-    cambios: 'optimizado y recoloreado al verde de Clases',
+    cambios: 'optimizado',
   },
   {
     titulo: 'Golf club Iron',
@@ -38,3 +40,5 @@ export const CREDITOS_MODELOS = [
     cambios: 'optimizado',
   },
 ];
+
+export const CREDITOS_MODELOS = MODELOS.map((m) => ({ licencia: CC_BY, ...m }));

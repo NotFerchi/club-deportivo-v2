@@ -8,11 +8,10 @@
 #
 # - meshopt: compresión de geometría; three.js la decodifica con su decodificador local
 #   (three/examples/jsm/libs/meshopt_decoder.module.js), sin CDN.
-# - Texturas a WebP de máx. 1024 px (512 px en las pelotas y la raqueta: se ven pequeñas
-#   y la raqueta trae 10 texturas).
+# - Texturas a WebP de máx. 1024 px (512 px en las pelotas y la raqueta: se ven pequeñas).
 # - simplify solo en el balón (20k triángulos de origen).
-# Fuente y licencia de cada modelo: docs/landing/creditos.md. No se procesan tails_magnum ni
-# tennis_ball_low-poly: su licencia (Sketchfab Standard) no permite redistribuirlos.
+# Fuente y licencia de cada modelo: docs/landing/creditos.md. tails_magnum (Sketchfab Standard) se
+# usa por decisión del dueño del proyecto (ver creditos.md); tennis_ball_low-poly no se procesa.
 set -e
 
 CLI="npx --yes @gltf-transform/cli@4.5.1"
@@ -32,7 +31,7 @@ optimizar() {
 }
 
 optimizar basketball_and1_xcelerate.glb balon.glb       1024 --simplify true --simplify-ratio 0.35 --simplify-error 0.0005
-optimizar raqueta_de_ping_pong.glb      raqueta.glb     512  --simplify false
+optimizar tails_magnum_mg.05.glb        raqueta.glb     512  --simplify false
 optimizar tennis_ball.glb               tenis.glb       512  --simplify false
 optimizar golf_club_iron.glb            palo-golf.glb   1024 --simplify false
 optimizar golf_ball.glb                 pelota-golf.glb 512  --simplify false

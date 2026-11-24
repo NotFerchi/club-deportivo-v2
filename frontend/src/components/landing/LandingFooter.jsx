@@ -1,6 +1,6 @@
 import React from 'react';
 import { brand } from '../../config/brand';
-import { CREDITOS_MODELOS, LICENCIA_CC_BY } from './creditosModelos';
+import { CREDITOS_MODELOS } from './creditosModelos';
 import { ENLACES_NAV } from './LandingNav';
 import { irASeccion } from './scroll/scrollSuave';
 import './LandingFooter.css';
@@ -29,9 +29,9 @@ export function LandingFooter() {
         <p className="landing-footer__aviso">
           Proyecto académico · Instituto Tecnológico de Morelia · {new Date().getFullYear()}
         </p>
-        {/* Atribución CC BY 4.0 de los modelos 3D del inicio (los enlaces no cargan recursos) */}
+        {/* Atribución de los modelos 3D del inicio, con la licencia de cada uno (los enlaces no cargan recursos) */}
         <details className="landing-footer__creditos">
-          <summary>Modelos 3D: créditos de sus autores ({LICENCIA_CC_BY.nombre})</summary>
+          <summary>Modelos 3D: créditos de sus autores</summary>
           <ul>
             {CREDITOS_MODELOS.map((c) => (
               <li key={c.titulo}>
@@ -40,8 +40,8 @@ export function LandingFooter() {
                   {c.autor}
                 </a>
                 , bajo{' '}
-                <a href={LICENCIA_CC_BY.url} target="_blank" rel="noopener noreferrer">
-                  {LICENCIA_CC_BY.nombre}
+                <a href={c.licencia.url} target="_blank" rel="noopener noreferrer">
+                  {c.licencia.nombre}
                 </a>
                 ; {c.cambios}.
               </li>

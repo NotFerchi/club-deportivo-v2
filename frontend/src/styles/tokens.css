@@ -193,6 +193,9 @@
     --area-torneos-hasta: #fb7185;
     --area-ludoteca-desde: #a78bfa;
     --area-ludoteca-hasta: #f472b6;
+    /* Fieltro de la pelota de tenis del hero (procedural, igual que el modelo GLB) */
+    --objeto-tenis-desde: #e9f07c;
+    --objeto-tenis-hasta: #cfe048;
     /* Brillo de malla: luz blanca suave en la esquina superior izquierda */
     --gradient-glow: radial-gradient(circle at 12% 8%, rgb(255 255 255 / 0.35) 0%, transparent 38%);
     /* Velo: SOLO la franja inferior (donde va el texto chico), navy hasta 0.18; nada arriba */

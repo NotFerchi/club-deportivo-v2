@@ -19,13 +19,13 @@
  *              textura   - (opcional) con fuerza 1, conserva la textura de color y solo cambia el
  *                          color base que la multiplica
  *
- * La pala (Socios) y el gallito (Ludoteca) siguen procedurales: no hay modelo con licencia libre.
+ * La pala (Socios) y el gallito (Ludoteca) siguen procedurales.
  */
 import { Box3, Color, Vector3 } from 'three';
 import urlBalon from '../../../assets/models/balon.glb?url';
+import urlRaqueta from '../../../assets/models/raqueta.glb?url';
 import urlPaloGolf from '../../../assets/models/palo-golf.glb?url';
 import urlPelotaGolf from '../../../assets/models/pelota-golf.glb?url';
-import urlRaqueta from '../../../assets/models/raqueta.glb?url';
 import urlTenis from '../../../assets/models/tenis.glb?url';
 import { leerToken } from '../leerToken';
 
@@ -33,19 +33,13 @@ import { leerToken } from '../leerToken';
 const tinteArea = (area, respaldo) => (fuerza) => ({ token: `--area-${area}-desde`, respaldo, fuerza });
 const AREA = {
   reservas: tinteArea('reservas', '#1e40af'),
-  clases: tinteArea('clases', '#059669'),
   torneos: tinteArea('torneos', '#ea580c'),
 };
 
 export const MODELOS_GLB = {
+  // Raqueta de tenis (Tails Magnum Mg.05) con sus colores originales
   raqueta: {
     partes: [{ url: urlRaqueta, alto: 3.1 }],
-    // Las gomas pasan al azul de Reservas (la roja) y al navy de la marca (la negra); su mapa de
-    // rugosidad las volvía un espejo del entorno (se veían blancas). Madera y mango quedan igual.
-    tintes: {
-      Goma_roja: { ...AREA.reservas(1), rugosidad: 0.6 },
-      Goma_negra: { token: '--navy-900', respaldo: '#0f2146', fuerza: 1, rugosidad: 0.6 },
-    },
   },
   golf: {
     partes: [
@@ -53,12 +47,9 @@ export const MODELOS_GLB = {
       { url: urlPelotaGolf, alto: 0.54, posicion: [0.5, -1.7, 0.25] },
     ],
   },
+  // Con su textura original (fieltro amarillo verdoso, costura y relieve), sin tinte
   tenis: {
     partes: [{ url: urlTenis, alto: 1.3 }],
-    // Amarillo verdoso de origen → verde de Clases (nunca lima). La base (lambert1) pierde su
-    // textura amarilla; la capa de felpa (lambert3) conserva su textura y solo cambia de color,
-    // así siguen las fibras y el relieve de la costura.
-    tintes: { lambert1: AREA.clases(1), lambert3: { ...AREA.clases(1), textura: true } },
   },
   balon: {
     partes: [{ url: urlBalon, alto: 1.9 }],

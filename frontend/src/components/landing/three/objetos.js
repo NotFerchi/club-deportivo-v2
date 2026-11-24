@@ -40,9 +40,9 @@ const paleta = () => ({
   blanco: color('--white', '#ffffff'),
   plata: color('--slate-200', '#e2e8f0'),
   reservas: [color('--area-reservas-desde', '#1e40af'), color('--area-reservas-hasta', '#06b6d4')],
-  clases: [color('--area-clases-desde', '#059669'), color('--area-clases-hasta', '#2dd4bf')],
+  fieltro: [color('--objeto-tenis-desde', '#e9f07c'), color('--objeto-tenis-hasta', '#cfe048')],
   torneos: [color('--area-torneos-desde', '#ea580c'), color('--area-torneos-hasta', '#fb7185')],
-  ludoteca: [color('--area-ludoteca-desde', '#a78bfa'), color('--area-ludoteca-hasta', '#f472b6')],
+  corcho: [color('--sky-300', '#7dd3fc'), color('--sky-500', '#0ea5e9')],
 });
 
 const plastico = (c, extra = {}) =>
@@ -187,12 +187,12 @@ export function crearPaloGolf() {
   return g;
 }
 
-/* ── Pelota de tenis: felpa verde → teal (clases), costura blanca ─ */
+/* ── Pelota de tenis: felpa amarillo verdoso (como el modelo GLB), costura blanca ─ */
 export function crearPelotaTenis() {
   const c = paleta();
   const g = new Group();
   const radio = 0.62;
-  const [desde, hasta] = c.clases;
+  const [desde, hasta] = c.fieltro;
   g.add(
     new Mesh(
       degradar(new SphereGeometry(radio, 64, 48), desde, hasta, 'y'),
@@ -222,11 +222,11 @@ export function crearPelotaTenis() {
   return g;
 }
 
-/* ── Gallito: plumas blancas, corcho lila → rosa (ludoteca) ───── */
+/* ── Gallito: plumas blancas, corcho celeste de marca (sky-300 → sky-500) ─ */
 export function crearGallito() {
   const c = paleta();
   const g = new Group();
-  const [desde, hasta] = c.ludoteca;
+  const [desde, hasta] = c.corcho;
 
   // Corcho pintado: gránulos en relieve; el barniz baja para que se vea el grano
   const corcho = conMapas(

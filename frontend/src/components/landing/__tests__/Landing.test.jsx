@@ -41,7 +41,7 @@ describe('Landing Athlety', () => {
 
   it('renderiza sin errores con movimiento reducido y sin canvas', () => {
     const { container } = renderLanding();
-    expect(screen.getByRole('heading', { level: 1, name: /La plataforma para clubes y canchas/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /Tu club, a un toque./ })).toBeInTheDocument();
     expect(container.querySelector('canvas')).toBeNull();
     for (const id of ['inicio', 'experiencia', 'modulos', 'como-funciona', 'plataforma', 'para-clubes', 'preguntas', 'contacto']) {
       expect(container.querySelector(`#${id}`)).not.toBeNull();
@@ -52,16 +52,32 @@ describe('Landing Athlety', () => {
     const { container } = renderLanding();
     const nav = screen.getByRole('navigation', { name: 'Principal' });
     const enlaces = within(nav).getAllByRole('link').filter((a) => a.getAttribute('href') !== '#inicio');
-    expect(enlaces).toHaveLength(4);
+    expect(enlaces).toHaveLength(3);
     for (const enlace of enlaces) {
       expect(container.querySelector(enlace.getAttribute('href'))).not.toBeNull();
     }
   });
 
-  it('"Iniciar sesión" lleva al login actual', async () => {
+  it('"Entrar a mi club" lleva al login actual', async () => {
     renderLanding();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Iniciar sesión' })[0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar a mi club' }));
     expect(screen.getByText('Pantalla de login')).toBeInTheDocument();
+  });
+
+  it('el portal del socio no vende: sin "Agenda una demo" en el hero y enlace a dueños', () => {
+    const { container } = renderLanding();
+    const hero = container.querySelector('#inicio');
+    expect(within(hero).queryByRole('button', { name: 'Agenda una demo' })).toBeNull();
+    expect(within(hero).getByRole('link', { name: '¿Eres dueño de un club?' })).toHaveAttribute('href', '#para-clubes');
+    const clubes = container.querySelector('#para-clubes');
+    expect(within(clubes).getByRole('button', { name: 'Agenda una demo' })).toBeInTheDocument();
+  });
+
+  it('el footer acredita los modelos 3D (CC BY 4.0) con su autor', () => {
+    renderLanding();
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByText(/Modelos 3D: créditos/)).toBeInTheDocument();
+    expect(within(footer).getByRole('link', { name: 'Mikhail Kadilnikov' })).toHaveAttribute('href', 'https://sketchfab.com/MikhailKadilnikov');
   });
 
   it('"Agenda una demo" abre el modal y marca el contacto como demostración', async () => {

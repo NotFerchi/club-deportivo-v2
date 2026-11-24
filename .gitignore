@@ -44,3 +44,11 @@ desktop.ini        # Windows
 dist/
 build/
 tmp/
+# ===========================
+# LANDING: FUENTES PESADAS Y DE TERCEROS
+# ===========================
+# Modelos 3D originales (sin optimizar o con licencia que no permite redistribuirlos)
+frontend/modelos-fuente/
+# Referencias visuales de terceros (solo el boceto propio va en git)
+docs/landing/referencias/*
+!docs/landing/referencias/boceto-3-pantallas.png

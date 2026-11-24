@@ -20,7 +20,7 @@
 ## Simplificaciones
 
 - **Desenfoque de profundidad:** está implementado pero **apagado**. Con él, la escena bajaba a 42 FPS en 1920×1080 a 2x. Se activa con `POSTPROCESO.desenfoque` en `EscenaMuseo.jsx`.
-- **Objetos 3D:** son procedurales. Si alguno se ve pobre (el gallito o el palo de golf), `three/modelosGlb.js` permite cambiarlo por un GLB CC0 sin tocar la escena.
+- **Objetos 3D:** la raqueta, el palo de golf, la pelota de tenis y el balón son modelos GLB CC BY (ver `creditos.md`). La pala y el gallito siguen procedurales porque no hay modelo con licencia libre.
 - **Órbita de "Para clubes":** el logo central es la imagen SVG y la órbita está hecha en CSS 3D. No usa un segundo canvas WebGL, para no sumar otro contexto.
 - **Visión multiclub:** "Para clubes" es una sección de **visión**. Aclara que hoy Athlety opera un club a la vez; el modo multiclub no existe en la app.
 - **Celular y movimiento reducido:** no hay pin ni scroll horizontal. Las escenas fijadas pasan a secciones apiladas con fade.

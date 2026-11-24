@@ -2,7 +2,8 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import { ChevronDown } from 'lucide-react';
 import imagenEscritorio from '../../assets/img/landing/hero-museo-escritorio.webp';
 import imagenMovil from '../../assets/img/landing/hero-museo-movil.webp';
-import { Badge, Button } from '../ui';
+import { brand } from '../../config/brand';
+import { Button } from '../ui';
 import { esRenderPorSoftware } from './hooks/renderPorSoftware';
 import { useEnVista } from './hooks/useEnVista';
 import { cargarMotorScroll, irASeccion } from './scroll/scrollSuave';
@@ -20,14 +21,14 @@ const MARGEN_TOOLTIP = 8;
 const UMBRAL_CUBIERTO = 0.995;
 
 /**
- * 1 · Hero "Museo flotante": logo de Athlety en vidrio al centro y objetos deportivos
+ * 1 · Portal del socio ("Museo flotante"): logo de Athlety en vidrio al centro y objetos deportivos
  * flotando alrededor (cada uno representa un módulo; tooltip al pasar el cursor).
  * El hero queda fijo (sticky) y la pantalla 2 sube por encima como cortina; mientras tanto
  * los objetos se dispersan y el logo se aleja.
  *   completo - escena 3D cromada con olas de mosaico y postproceso (si la GPU no es por software)
  *   ligero / reducido / render por software - imagen estática de la misma composición
  */
-export function HeroMuseo({ reducido, completo, onAgendarDemo, onIniciarSesion }) {
+export function HeroMuseo({ reducido, completo, onIniciarSesion }) {
   const seccionRef = useRef(null);
   const tooltipRef = useRef(null);
   const progresoRef = useRef(0);
@@ -141,16 +142,24 @@ export function HeroMuseo({ reducido, completo, onAgendarDemo, onIniciarSesion }
         </Suspense>
       )}
 
+      {/* Portal del socio: poco texto. La venta a dueños de club vive más abajo (#para-clubes). */}
       <div className="hero-museo__texto">
-        <Badge variant="ice">Para clubes deportivos y canchas</Badge>
+        <img src={brand.logos.wordmark.blanco} alt="" aria-hidden="true" className="hero-museo__logotipo" />
         <h1 id="hero-titulo" className="hero-museo__titulo">
-          <span className="landing-sr">Athlety: </span>La plataforma para{' '}
-          <span className="hero-museo__destacado">clubes y canchas</span>
+          <span className="landing-sr">Athlety: </span>Tu club, a un toque.
         </h1>
-        <p className="hero-museo__subtitulo">Reservas, accesos, socios y torneos en un solo lugar.</p>
         <div className="hero-museo__acciones">
-          <Button variant="sky" onClick={onAgendarDemo}>Agenda una demo</Button>
-          <Button variant="glass" onClick={onIniciarSesion}>Iniciar sesión</Button>
+          <Button variant="sky" onClick={onIniciarSesion}>Entrar a mi club</Button>
+          <a
+            href="#para-clubes"
+            className="hero-museo__duenos"
+            onClick={(e) => {
+              e.preventDefault();
+              irASeccion('para-clubes');
+            }}
+          >
+            ¿Eres dueño de un club?
+          </a>
         </div>
       </div>
 

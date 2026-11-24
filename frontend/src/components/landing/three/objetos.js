@@ -1,5 +1,6 @@
 /**
- * Objetos deportivos procedurales del hero (sin modelos descargados).
+ * Objetos deportivos procedurales del hero. La pala y el gallito se usan siempre; los demás son el
+ * respaldo de su modelo GLB (modelosGlb.js): se ven mientras carga o si falla.
  * Cada fábrica devuelve un Group centrado aproximadamente en su origen, de ~2 unidades de alto.
  * Color por área de la marca (degradados por vértice) y materiales distintos. Nunca lima.
  * Los mapas PBR (normal, roughness, sheen, anisotropía) llegan después, generados fuera del hilo
@@ -84,7 +85,7 @@ export function liberar(objeto) {
     hijo.geometry.dispose();
     const materiales = Array.isArray(hijo.material) ? hijo.material : [hijo.material];
     for (const m of materiales) {
-      for (const mapa of ['map', 'bumpMap', 'normalMap', 'roughnessMap', 'sheenRoughnessMap', 'anisotropyMap']) m[mapa]?.dispose();
+      for (const mapa of ['map', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'sheenRoughnessMap', 'anisotropyMap']) m[mapa]?.dispose();
       m.dispose();
     }
   });

@@ -25,11 +25,33 @@ GSAP y Lenis se cargan con `import()` solo en la versión completa de escritorio
 
 ## Modelos 3D
 
-**Ninguno descargado.** Todos son geometría procedural generada en el navegador (`three/objetos.js`): raqueta, palo de golf con pelota, pelota de tenis, gallito, balón y pala de pádel. Sus texturas también se generan en canvas (`three/texturas.js`).
+### Modelos descargados (CC BY 4.0)
+
+Los cinco tienen licencia **CC BY 4.0**, que exige atribución visible. Por eso los créditos también aparecen en la página, en una línea desplegable del footer (`LandingFooter.jsx`, datos en `creditosModelos.js`). El footer enlaza la página de cada autor y la licencia; son enlaces de texto y no cargan recursos externos.
+
+| Archivo (`frontend/src/assets/models/`) | Título original | Autor | Fuente | Cambios |
+|---|---|---|---|---|
+| `balon.glb` (572 kB) | BASKETBALL AND1 XCELERATE | Mikhail Kadilnikov | [sketchfab.com/MikhailKadilnikov](https://sketchfab.com/3d-models/basketball-and1-xcelerate-fb622d6d508044a4b312f08fec445215) | Simplificado de 20 784 a 9 512 triángulos, meshopt, texturas WebP de 1024 px y tinte de Torneos al 25 %. |
+| `raqueta.glb` (314 kB) | Raqueta de ping pong | GIYWBY | [sketchfab.com/GIYWBY](https://sketchfab.com/3d-models/raqueta-de-ping-pong-2531d5a1d03f46e0a0dbc5d9fd1e416f) | Meshopt y texturas WebP de 512 px. La goma roja pasa al azul de Reservas y la negra al navy de la marca. |
+| `tenis.glb` (314 kB) | Tennis Ball | Tentrox | [sketchfab.com/sudharsanme](https://sketchfab.com/3d-models/tennis-ball-edc344dcc65440ea97b5eae84f1957a4) | Meshopt, texturas WebP de 512 px y tinte de Clases al 35 %. |
+| `palo-golf.glb` (47 kB) | Golf club Iron | real_slimshady | [sketchfab.com/real_slimshady](https://sketchfab.com/3d-models/golf-club-iron-dc748ddd268c4acab25c54c4048b3912) | Meshopt y texturas WebP. |
+| `pelota-golf.glb` (114 kB) | Golf Ball | Scott VanArsdale | [sketchfab.com/vanart](https://sketchfab.com/3d-models/golf-ball-b0b50a16aa5d431e8ed799c1a413025c) | Meshopt y texturas WebP de 512 px. |
+
+En total pesan 1.33 MB. Se descargan solo en la versión completa de escritorio, después de que el hero ya dibujó los objetos procedurales. En celular, con movimiento reducido o con WebGL por software no se descargan.
+
+**Cómo se optimizaron.** Con `frontend/scripts/optimizar-modelos.sh`, que usa `@gltf-transform/cli` 4.5.1 por `npx`, sin agregarlo a `package.json`. El decodificador meshopt viene de `three/examples` y va empaquetado en el repo, sin CDN.
+
+**Originales.** Están en `frontend/modelos-fuente/`, que se ignora en git.
+
+### Descartados por licencia
+
+`tails_magnum_mg.05.glb` (pala de pádel) y `tennis_ball_low-poly_pbr.glb` tienen la licencia *Sketchfab Standard*, que no permite redistribuir el archivo. Un GLB servido en una web se puede descargar, así que no se usan. Se quedaron en `modelos-fuente/`, ignorados en git.
+
+### Procedurales
+
+La **pala de pádel** (Socios) y el **gallito** (Ludoteca) siguen siendo geometría procedural (`three/objetos.js`), con texturas generadas en canvas (`three/texturas.js`). Los procedurales de los demás objetos se quedan como respaldo: se ven mientras carga el GLB o si falla.
 
 El logo 3D es la extrusión del SVG de la marca (`assets/brand/athlety-principal-A-simbolo-blanco.svg`).
-
-El cargador GLB (`three/modelosGlb.js`) está preparado pero vacío. Si se agrega un modelo, hay que anotar aquí su fuente y licencia (de preferencia CC0) y guardarlo en `src/assets/models/`.
 
 ## Imágenes
 
@@ -37,7 +59,7 @@ Todas están en el repo, en WebP, y no hay URLs externas.
 
 | Archivo (`frontend/src/assets/img/landing/`) | Origen |
 |---|---|
-| `hero-museo-escritorio.webp`, `hero-museo-movil.webp` | Render de la propia escena 3D del hero. Es la imagen estática para celular, para movimiento reducido y para equipos con WebGL por software. |
+| `hero-museo-escritorio.webp`, `hero-museo-movil.webp` | Render de la propia escena 3D del hero, ya con los modelos GLB. Es la imagen estática para celular, para movimiento reducido y para equipos con WebGL por software. |
 | `socio-reservas.webp`, `socio-clases.webp`, `socio-torneos.webp`, `socio-qr.webp`, `socio-cuenta.webp` | Capturas de las vistas reales del socio a 390×844. |
 | `rol-recepcion.webp`, `rol-instructor.webp`, `rol-coordinador.webp`, `rol-admin.webp` | Capturas de los tableros reales de cada rol a 1440×900. |
 

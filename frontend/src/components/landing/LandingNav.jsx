@@ -6,7 +6,6 @@ import './LandingNav.css';
 
 export const ENLACES_NAV = [
   { id: 'plataforma', texto: 'Plataforma' },
-  { id: 'modulos', texto: 'Módulos' },
   { id: 'para-clubes', texto: 'Para clubes' },
   { id: 'contacto', texto: 'Contacto' },
 ];
@@ -49,7 +48,7 @@ export function LandingNav({ onIniciarSesion }) {
             </li>
           ))}
         </ul>
-        <Button variant="soft" onClick={onIniciarSesion}>Iniciar sesión</Button>
+        <Button variant="soft" onClick={onIniciarSesion}>Entrar</Button>
       </nav>
     </header>
   );

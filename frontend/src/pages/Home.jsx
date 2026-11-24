@@ -33,17 +33,12 @@ function Home() {
     <div className="landing">
       <LandingNav onIniciarSesion={iniciarSesion} />
       <main id="contenido">
-        <HeroMuseo
-          reducido={reducido}
-          completo={completo}
-          onAgendarDemo={() => setDemoAbierta(true)}
-          onIniciarSesion={iniciarSesion}
-        />
+        <HeroMuseo reducido={reducido} completo={completo} onIniciarSesion={iniciarSesion} />
         <EnLaMano completo={completo} />
         <ModulosPorRol completo={completo} />
         <ComoFunciona />
         <Cifras completo={completo} reducido={reducido} />
-        <ParaClubes />
+        <ParaClubes onAgendarDemo={() => setDemoAbierta(true)} />
         <PreguntasFrecuentes />
         <CierreCTA
           reducido={reducido}

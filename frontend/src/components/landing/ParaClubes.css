@@ -63,6 +63,11 @@
     font: var(--font-caption);
 }
 
+/* "Agenda una demo": la llamada para dueños de club */
+.clubes__accion {
+    margin-top: var(--space-8);
+}
+
 /* Órbita: anillo inclinado en 3D que gira; las insignias se contra-rotan para verse de frente */
 .clubes__orbita {
     position: relative;

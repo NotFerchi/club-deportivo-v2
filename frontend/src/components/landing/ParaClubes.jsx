@@ -1,5 +1,6 @@
 import React from 'react';
 import { brand } from '../../config/brand';
+import { Button } from '../ui';
 import { TituloMascara } from './TituloMascara';
 import './ParaClubes.css';
 
@@ -18,8 +19,9 @@ const TIPOS = ['Clubes deportivos', 'Canchas de pádel y fútbol', 'Escuelas de 
 /**
  * 6 · Para clubes y canchas (#para-clubes): visión multiclub. El símbolo de Athlety al centro
  * con clubes ficticios orbitando (CSS 3D; sin órbita con movimiento reducido).
+ * Aquí vive "Agenda una demo" para dueños de club (el hero es el portal del socio).
  */
-export function ParaClubes() {
+export function ParaClubes({ onAgendarDemo }) {
   return (
     <section id="para-clubes" tabIndex={-1} aria-labelledby="clubes-titulo" className="landing-seccion landing-cortina clubes">
       <div className="clubes__marco">
@@ -36,6 +38,9 @@ export function ParaClubes() {
             ))}
           </ul>
           <p className="clubes__nota">Visión de la plataforma: hoy Athlety opera un club a la vez.</p>
+          <div className="clubes__accion">
+            <Button variant="sky" onClick={onAgendarDemo}>Agenda una demo</Button>
+          </div>
         </div>
 
         <div className="clubes__orbita" aria-hidden="true">

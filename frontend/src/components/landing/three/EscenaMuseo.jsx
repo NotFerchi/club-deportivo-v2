@@ -12,7 +12,7 @@ import svgLogo from '../../../assets/brand/athlety-principal-A-simbolo-blanco.sv
 import { GLSL_MOSAICO } from '../fondo/shaderMosaico';
 import { leerToken } from '../leerToken';
 import { extruirSvg } from './extruirSvg';
-import { MODELOS_GLB, cargarGLB } from './modelosGlb';
+import { cargarModelo } from './modelosGlb';
 import { crearBalon, crearGallito, crearPala, crearPaloGolf, crearPelotaTenis, crearRaqueta, liberar } from './objetos';
 import { Entorno, crearMaterialCromo } from './vidrio';
 import { avanzarMejora, mejorarTexturas } from './texturas';
@@ -113,15 +113,14 @@ function Objeto({ def, progresoRef, alEntrar, alSalir }) {
   // Mapas PBR fuera del hilo principal; mientras tanto se ve el material base
   useEffect(() => mejorarTexturas(contenido), [contenido]);
 
-  // Opcional: si hay un GLB configurado para este objeto (modelosGlb.js), reemplaza al procedural
+  // Si hay un GLB configurado para este objeto (modelosGlb.js), reemplaza al procedural
   const [modelo, setModelo] = useState(null);
   useEffect(() => {
-    const url = MODELOS_GLB[def.id];
-    if (!url) return undefined;
     let vigente = true;
     let cargado = null;
-    cargarGLB(url)
+    cargarModelo(def.id)
       .then((escena) => {
+        if (!escena) return;
         cargado = escena;
         if (vigente) setModelo(escena);
         else liberar(escena);

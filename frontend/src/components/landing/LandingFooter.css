@@ -52,3 +52,31 @@
     margin: 0;
     font: var(--font-caption);
 }
+
+/* Créditos CC BY de los modelos 3D: una línea pequeña que se despliega */
+.landing-footer__creditos {
+    width: 100%;
+    font: var(--font-caption);
+}
+
+.landing-footer__creditos summary {
+    width: fit-content;
+    cursor: pointer;
+}
+
+.landing-footer__creditos summary:focus-visible,
+.landing-footer__creditos a:focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 2px;
+}
+
+.landing-footer__creditos ul {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-8) 0 0;
+    padding-left: var(--space-16);
+}
+
+.landing-footer__creditos a {
+    color: var(--on-photo-text);
+}

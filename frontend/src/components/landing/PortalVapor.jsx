@@ -39,7 +39,7 @@ export function PortalVapor({ reducido, ligero }) {
   const conVapor = !reducido && montarVapor;
 
   return (
-    <section id="experiencia" tabIndex={-1} aria-labelledby="portal-titulo" className="landing-seccion landing-cortina portal">
+    <section id="experiencia" tabIndex={-1} aria-labelledby="portal-titulo" className="landing-seccion portal">
       {OBJETOS.map((o) => (
         <img key={o.clase} src={o.src} alt="" aria-hidden="true" className={`portal__objeto portal__objeto--${o.clase}`} />
       ))}

@@ -30,10 +30,7 @@ html.landing-activa.landing-bloqueada {
     outline: none;
 }
 
-/* Secciones que suben por encima del hero fijo (cortina): fondo sólido y encima */
-.landing-cortina {
-    z-index: 1;
-}
+/* La cortina sobre el hero fijo la hace el recorrido continuo (fondo/RecorridoContinuo.css) */
 
 
 /* Solo para lectores de pantalla */

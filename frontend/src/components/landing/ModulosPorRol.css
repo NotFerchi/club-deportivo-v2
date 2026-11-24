@@ -1,8 +1,8 @@
 /* ModulosPorRol — sección 3. Solo tokens */
 
 .modulos {
-    background: var(--navy-950);
-    color: var(--on-photo-text);
+    /* Sin fondo propio: va sobre el lienzo continuo (fondo/RecorridoContinuo) */
+    color: var(--recorrido-color-texto);
 }
 
 .modulos__encabezado {
@@ -12,14 +12,14 @@
 }
 
 .modulos__kicker {
-    color: var(--color-sky);
+    color: var(--recorrido-color-acento);
     font: var(--font-overline);
     letter-spacing: var(--tracking-overline);
     text-transform: uppercase;
 }
 
 .modulos__titular {
-    color: var(--on-photo-text);
+    color: var(--recorrido-color-texto);
     font: var(--font-titulo-hero-landing);
     letter-spacing: var(--tracking-display-landing);
 }

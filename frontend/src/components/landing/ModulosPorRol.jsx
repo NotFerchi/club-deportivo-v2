@@ -100,7 +100,7 @@ export function ModulosPorRol({ completo }) {
   );
 
   return (
-    <section id="modulos" tabIndex={-1} aria-labelledby="modulos-titulo" className="landing-seccion landing-cortina modulos">
+    <section id="modulos" tabIndex={-1} aria-labelledby="modulos-titulo" className="landing-seccion modulos">
       {completo ? (
         <div ref={contenedorRef} className="modulos__horizontal" style={{ '--tarjetas': ROLES.length }}>
           <div className="modulos__escena">

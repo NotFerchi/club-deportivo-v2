@@ -7,8 +7,8 @@
     min-height: 100vh;
     min-height: 100svh;
     overflow: hidden;
-    background: var(--gradient-landing-claro);
-    color: var(--navy-900);
+    /* Sin fondo propio: va sobre el lienzo continuo (fondo/RecorridoContinuo) */
+    color: var(--recorrido-color-texto);
 }
 
 .portal__marco {
@@ -34,7 +34,7 @@
 /* Movimiento reducido: la frase fija, en navy */
 .portal__frase {
     margin: 0;
-    color: var(--navy-900);
+    color: var(--recorrido-color-texto);
     font: var(--font-display-landing-md);
     font-weight: 700;
     letter-spacing: var(--tracking-display-landing);
@@ -43,7 +43,7 @@
 
 .portal__bajada {
     max-width: 52ch;
-    color: var(--slate-600);
+    color: var(--recorrido-color-texto-suave);
     font: var(--font-lead-landing);
 }
 

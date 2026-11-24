@@ -18,7 +18,7 @@ export function CierreCTA({ reducido, ligero, onAgendarDemo, onIniciarSesion }) 
   const montarVapor = useEnVista(vaporRef, { margen: '0px 0px -10% 0px', unaVez: true });
 
   return (
-    <section id="contacto" tabIndex={-1} aria-labelledby="cierre-titulo" className="landing-seccion landing-cortina cierre">
+    <section id="contacto" tabIndex={-1} aria-labelledby="cierre-titulo" className="landing-seccion cierre">
       <div className="cierre__marco">
         <TituloMascara id="cierre-titulo" lineas={['Lleva tu club', 'al siguiente nivel.']} className="cierre__titular" />
         <p className="cierre__lead">Te mostramos {brand.nombre} con los datos de tu club.</p>

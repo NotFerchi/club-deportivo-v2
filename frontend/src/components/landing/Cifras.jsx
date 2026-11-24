@@ -46,7 +46,7 @@ export function Cifras({ completo, reducido }) {
   const enVista = useEnVista(ref);
 
   return (
-    <section ref={ref} id="plataforma" tabIndex={-1} aria-labelledby="cifras-titulo" className="landing-seccion landing-cortina cifras">
+    <section ref={ref} id="plataforma" tabIndex={-1} aria-labelledby="cifras-titulo" className="landing-seccion cifras">
       <div className="cifras__marco">
         <span className="cifras__kicker">La plataforma</span>
         <TituloMascara id="cifras-titulo" lineas={['Menos libretas,', 'más club.']} className="cifras__titular" />

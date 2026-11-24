@@ -3,8 +3,8 @@
 .cifras {
     overflow: hidden;
     isolation: isolate;
-    background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%);
-    color: var(--on-photo-text);
+    /* Sin fondo propio: va sobre el lienzo continuo (fondo/RecorridoContinuo) */
+    color: var(--recorrido-color-texto);
 }
 
 .cifras__marco {
@@ -17,7 +17,7 @@
 }
 
 .cifras__kicker {
-    color: var(--color-sky);
+    color: var(--recorrido-color-acento);
     font: var(--font-overline);
     letter-spacing: var(--tracking-overline);
     text-transform: uppercase;
@@ -55,13 +55,13 @@
 }
 
 .cifras__etiqueta {
-    color: var(--on-photo-text-soft);
+    color: var(--recorrido-color-texto-suave);
     font: var(--font-lead-landing);
 }
 
 .cifras__nota {
     margin: 0;
-    color: var(--on-photo-text-soft);
+    color: var(--recorrido-color-texto-suave);
     font: var(--font-caption);
 }
 

@@ -2,8 +2,8 @@
 
 .cierre {
     overflow: hidden;
-    background: var(--gradient-cierre-landing);
-    color: var(--on-photo-text);
+    /* Sin fondo propio: va sobre el lienzo continuo (fondo/RecorridoContinuo) */
+    color: var(--recorrido-color-texto);
 }
 
 .cierre__marco {
@@ -24,7 +24,7 @@
 
 .cierre__lead {
     margin: 0;
-    color: var(--on-photo-text-soft);
+    color: var(--recorrido-color-texto-suave);
     font: var(--font-lead-landing);
 }
 

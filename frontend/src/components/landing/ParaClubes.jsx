@@ -23,7 +23,7 @@ const TIPOS = ['Clubes deportivos', 'Canchas de pádel y fútbol', 'Escuelas de 
  */
 export function ParaClubes({ onAgendarDemo }) {
   return (
-    <section id="para-clubes" tabIndex={-1} aria-labelledby="clubes-titulo" className="landing-seccion landing-cortina clubes">
+    <section id="para-clubes" tabIndex={-1} aria-labelledby="clubes-titulo" className="landing-seccion clubes">
       <div className="clubes__marco">
         <div className="clubes__texto">
           <span className="clubes__kicker">Visión</span>

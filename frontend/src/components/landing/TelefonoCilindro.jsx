@@ -186,7 +186,7 @@ export function TelefonoCilindro({ completo, reducido }) {
   // Con WebGL por software (SwiftShader, llvmpipe) la escena no alcanza los FPS: carrusel
   const escena3D = useMemo(() => completo && !esRenderPorSoftware(), [completo]);
   return (
-    <section id="app" tabIndex={-1} aria-labelledby="cilindro-titulo" className="landing-seccion landing-cortina cilindro">
+    <section id="app" tabIndex={-1} aria-labelledby="cilindro-titulo" className="landing-seccion cilindro">
       <h2 id="cilindro-titulo" className="landing-sr">
         Athlety en el celular de cada socio: reserva, entrena, compite y entra a tu club.
       </h2>

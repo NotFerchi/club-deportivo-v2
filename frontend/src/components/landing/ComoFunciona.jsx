@@ -38,7 +38,7 @@ function Paso({ paso, indice }) {
 /** 4 · Cómo funciona: tres pasos grandes estilo editorial (fondo claro, números enormes peso 500). */
 export function ComoFunciona() {
   return (
-    <section id="como-funciona" tabIndex={-1} aria-labelledby="como-titulo" className="landing-seccion landing-cortina como">
+    <section id="como-funciona" tabIndex={-1} aria-labelledby="como-titulo" className="landing-seccion como">
       <div className="como__marco">
         <span className="como__kicker">Cómo funciona</span>
         <TituloMascara id="como-titulo" lineas={['Tu club en marcha', 'en tres pasos.']} className="como__titular" />

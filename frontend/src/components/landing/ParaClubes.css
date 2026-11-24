@@ -1,8 +1,8 @@
 /* ParaClubes — sección 6. Solo tokens. --i / --n reparten los satélites en la órbita */
 
 .clubes {
-    background: var(--gradient-landing-oscuro);
-    color: var(--on-photo-text);
+    /* Sin fondo propio: va sobre el lienzo continuo (fondo/RecorridoContinuo) */
+    color: var(--recorrido-color-texto);
 }
 
 .clubes__marco {
@@ -22,7 +22,7 @@
 }
 
 .clubes__kicker {
-    color: var(--color-sky);
+    color: var(--recorrido-color-acento);
     font: var(--font-overline);
     letter-spacing: var(--tracking-overline);
     text-transform: uppercase;
@@ -36,7 +36,7 @@
 .clubes__lead {
     max-width: 46ch;
     margin: 0;
-    color: var(--on-photo-text-soft);
+    color: var(--recorrido-color-texto-suave);
     font: var(--font-lead-landing);
 }
 
@@ -59,7 +59,7 @@
 
 .clubes__nota {
     margin: 0;
-    color: var(--on-photo-text-soft);
+    color: var(--recorrido-color-texto-suave);
     font: var(--font-caption);
 }
 

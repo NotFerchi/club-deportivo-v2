@@ -1,8 +1,8 @@
 /* PreguntasFrecuentes — sección 7 (fondo claro). Solo tokens */
 
 .faq {
-    background: var(--color-bg-app);
-    color: var(--color-text-primary);
+    /* Sin fondo propio: va sobre el lienzo continuo (fondo/RecorridoContinuo) */
+    color: var(--recorrido-color-texto);
 }
 
 .faq__marco {
@@ -22,7 +22,7 @@
 }
 
 .faq__kicker {
-    color: var(--sky-700);
+    color: var(--recorrido-color-acento);
     font: var(--font-overline);
     letter-spacing: var(--tracking-overline);
     text-transform: uppercase;

@@ -34,7 +34,7 @@ export const PREGUNTAS = [
 /** 7 · Preguntas frecuentes: acordeón accesible del kit (<details>/<summary>). */
 export function PreguntasFrecuentes() {
   return (
-    <section id="preguntas" tabIndex={-1} aria-labelledby="faq-titulo" className="landing-seccion landing-cortina faq">
+    <section id="preguntas" tabIndex={-1} aria-labelledby="faq-titulo" className="landing-seccion faq">
       <div className="faq__marco">
         <div className="faq__encabezado">
           <span className="faq__kicker">Preguntas frecuentes</span>

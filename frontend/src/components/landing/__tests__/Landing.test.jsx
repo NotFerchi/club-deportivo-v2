@@ -100,6 +100,18 @@ describe('Landing Athlety', () => {
     expect(within(app).getByRole('img', { name: /Código QR de acceso del socio/ })).toBeInTheDocument();
   });
 
+  it('para el personal: con movimiento reducido, las 4 tarjetas de rol apiladas y sin pin', () => {
+    const { container } = renderLanding();
+    const modulos = container.querySelector('#modulos');
+    expect(modulos.querySelector('.modulos__pila')).toBeNull();
+    const tarjetas = within(modulos).getAllByRole('article');
+    expect(tarjetas).toHaveLength(4);
+    ['01. Recepción', '02. Instructor', '03. Coordinador', '04. Administración'].forEach((etiqueta, i) => {
+      expect(within(tarjetas[i]).getByText(etiqueta)).toBeInTheDocument();
+      expect(within(tarjetas[i]).getByRole('img')).toHaveAttribute('alt');
+    });
+  });
+
   it('el footer acredita los modelos 3D (CC BY 4.0) con su autor', () => {
     renderLanding();
     const footer = screen.getByRole('contentinfo');

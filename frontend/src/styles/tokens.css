@@ -341,6 +341,11 @@
     --font-paso-titulo-landing: 800 clamp(64px, 5.5vw, 80px)/1.02 var(--font-sans);
     --font-paso-titulo-landing-movil: 800 clamp(32px, 8.5vw, 44px)/1.05 var(--font-sans);
     --font-paso-apoyo-landing: 500 clamp(20px, 1.5vw, 22px)/1.45 var(--font-sans);
+    /* tarjetas del scroll stack del personal: etiqueta (mayúsculas), título y descripción */
+    --font-rol-etiqueta-landing: 700 13px/1.2 var(--font-sans);
+    --tracking-rol-etiqueta-landing: 0.16em;
+    --font-rol-titulo-landing: 700 clamp(40px, 3.6vw, 56px)/1.08 var(--font-sans);
+    --font-rol-encabezado-landing: 600 clamp(28px, 2.8vw, 40px)/1.05 var(--font-sans);
 
     /* ─── MOVIMIENTO ─────────────────────────────────────────── */
     --ease-out-landing: cubic-bezier(0.22, 1, 0.36, 1);

@@ -1,4 +1,4 @@
-/* ModulosPorRol — sección 3. Solo tokens */
+/* ModulosPorRol — sección 3 (scroll stack del personal). Solo tokens */
 
 .modulos {
     /* Sin fondo propio: va sobre el lienzo continuo (fondo/RecorridoContinuo) */
@@ -24,9 +24,116 @@
     letter-spacing: var(--tracking-display-landing);
 }
 
-/* Escritorio: un tramo de scroll por tarjeta; la pista se desliza en horizontal */
-.modulos__horizontal {
-    height: calc(var(--tarjetas, 4) * 90vh);
+/* ── Tarjeta de rol: captura de fondo, velo navy y texto abajo a la izquierda ── */
+.modulos__tarjeta {
+    --rol-color: var(--color-sky);
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--ui-radius-card);
+    background: var(--navy-950);
+    box-shadow: var(--ui-shadow-lg);
+    color: var(--on-photo-text);
+}
+
+.modulos__tarjeta--accesos {
+    --rol-color: var(--area-accesos-hasta);
+}
+
+.modulos__tarjeta--clases {
+    --rol-color: var(--area-clases-hasta);
+}
+
+.modulos__tarjeta--torneos {
+    --rol-color: var(--area-torneos-hasta);
+}
+
+.modulos__tarjeta--reservas {
+    --rol-color: var(--area-reservas-hasta);
+}
+
+.modulos__fondo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+/* Degradado navy de abajo hacia arriba para que el texto se lea sobre la captura */
+.modulos__velo {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--navy-950) 96%, transparent) 0%,
+        color-mix(in srgb, var(--navy-950) 86%, transparent) 38%,
+        color-mix(in srgb, var(--navy-950) 30%, transparent) 68%,
+        transparent 88%
+    );
+}
+
+/* Se oscurece al quedar detrás (opacidad animada por el scroll stack) */
+.modulos__sombra {
+    position: absolute;
+    inset: 0;
+    background: var(--navy-950);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modulos__contador {
+    position: absolute;
+    top: var(--space-24);
+    right: var(--space-32);
+    color: var(--on-photo-text-soft);
+    font: var(--font-label-sm);
+    letter-spacing: var(--tracking-rol-etiqueta-landing);
+    font-variant-numeric: tabular-nums;
+}
+
+.modulos__texto {
+    position: absolute;
+    right: var(--space-32);
+    bottom: var(--space-32);
+    left: var(--space-32);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    max-width: 44rem;
+}
+
+.modulos__etiqueta {
+    margin: 0;
+    color: var(--rol-color);
+    font: var(--font-rol-etiqueta-landing);
+    letter-spacing: var(--tracking-rol-etiqueta-landing);
+    text-transform: uppercase;
+}
+
+.modulos__titulo {
+    margin: 0;
+    color: var(--on-photo-text);
+    font: var(--font-rol-titulo-landing);
+    letter-spacing: var(--tracking-heading-h1);
+    text-wrap: balance;
+}
+
+/* Dos renglones de descripción en blanco al 75 % */
+.modulos__descripcion {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--white) 75%, transparent);
+    font: var(--font-lead-landing);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+/* ── Escritorio: escena fijada, un tramo de scroll por tarjeta ──── */
+.modulos__pila {
+    height: calc(var(--tarjetas, 4) * 100vh);
 }
 
 .modulos__escena {
@@ -34,96 +141,61 @@
     top: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: var(--space-32);
+    gap: var(--space-24);
     height: 100vh;
-    padding: var(--space-80) 0 var(--space-48) max(var(--space-32), calc((100vw - 1200px) / 2));
-    overflow: hidden;
+    padding: var(--space-80) 10vw var(--space-24);
 }
 
-.modulos__ventana {
-    overflow: visible;
+.modulos__escena .modulos__titular {
+    font: var(--font-rol-encabezado-landing);
 }
 
-.modulos__pista {
-    display: flex;
-    gap: var(--space-32);
-    width: max-content;
-    padding-right: var(--space-80);
+/* La pila: las tarjetas se superponen en el mismo lugar (~80 % del ancho, ~70vh de alto). El
+   margen de arriba deja lugar a las de atrás, que se asoman hasta 64 px (40 + 12 + 12). */
+.modulos__mazo {
+    position: relative;
+    flex: none;
+    height: min(70vh, calc(100vh - 340px));
+    margin-top: var(--space-56);
+}
+
+.modulos__mazo .modulos__tarjeta {
+    position: absolute;
+    inset: 0;
+    /* se encoge desde arriba: así la de atrás se asoma por encima */
+    transform-origin: 50% 0;
     will-change: transform;
 }
 
-.modulos__tarjeta {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-    align-items: center;
-    gap: var(--space-32);
-    width: min(1000px, 78vw);
-    padding: var(--space-32);
-    border: var(--glass-navy-border);
-    border-radius: var(--ui-radius-card);
-    background: var(--glass-navy-bg);
-    backdrop-filter: var(--glass-nav-blur);
-    -webkit-backdrop-filter: var(--glass-nav-blur);
-}
-
-.modulos__texto {
+.modulos__progreso {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: var(--space-16);
+    color: var(--recorrido-color-texto-suave);
+    font: var(--font-label-sm);
+    font-variant-numeric: tabular-nums;
 }
 
-.modulos__rol {
-    margin: 0;
-    font: var(--font-display-section);
-    font-weight: 600;
-    letter-spacing: var(--tracking-display-section);
-}
-
-.modulos__resumen {
-    margin: 0;
-    color: var(--on-photo-text-soft);
-    font: var(--font-body-lg);
-}
-
-.modulos__beneficios {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-10);
-    margin: var(--space-8) 0 0;
-    padding: 0;
-    list-style: none;
-    font: var(--font-label-button);
-}
-
-.modulos__beneficios li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-10);
-}
-
-.modulos__beneficios svg {
-    flex: none;
-    padding: var(--space-2);
-    border-radius: var(--ui-radius-pill);
-    background: var(--color-sky);
-    color: var(--color-brand-navy);
-}
-
-.modulos__captura {
+.modulos__barra {
+    position: relative;
+    width: calc(var(--space-80) * 2);
+    height: var(--space-4);
     overflow: hidden;
-    border: var(--glass-navy-border);
-    border-radius: var(--ui-radius-2xl);
-    box-shadow: var(--ui-shadow-xl);
+    border-radius: var(--ui-radius-pill);
+    background: color-mix(in srgb, var(--recorrido-color-texto) 20%, transparent);
 }
 
-.modulos__captura img {
-    display: block;
-    width: 100%;
-    height: auto;
+.modulos__relleno {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--recorrido-color-acento);
+    transform: scaleX(0.25);
+    transform-origin: 0 50%;
 }
 
-/* Celular / movimiento reducido: apiladas */
+/* ── Celular / movimiento reducido: tarjetas apiladas, sin pin ──── */
 .modulos__apiladas {
     display: flex;
     flex-direction: column;
@@ -132,19 +204,30 @@
 }
 
 .modulos__apiladas .modulos__tarjeta {
-    grid-template-columns: 1fr;
-    width: 100%;
-    padding: var(--space-20);
+    height: clamp(420px, 70vh, 640px);
 }
 
 @media (min-width: 769px) {
     .modulos__apiladas {
-        width: min(1100px, 100%);
+        width: min(1200px, 100%);
         margin: 0 auto;
         padding: var(--space-80) var(--space-32);
     }
+}
 
-    .modulos__apiladas .modulos__tarjeta {
-        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+@media (max-width: 768px) {
+    .modulos__texto {
+        right: var(--space-20);
+        bottom: var(--space-20);
+        left: var(--space-20);
+    }
+
+    .modulos__contador {
+        top: var(--space-16);
+        right: var(--space-20);
+    }
+
+    .modulos__titulo {
+        font-size: clamp(28px, 8vw, 40px);
     }
 }

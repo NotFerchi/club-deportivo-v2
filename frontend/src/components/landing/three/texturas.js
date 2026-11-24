@@ -1,127 +1,208 @@
 /**
- * Texturas procedurales para los objetos del hero (CanvasTexture, sin imágenes descargadas):
- * ruido, normal maps generados desde un mapa de alturas y patrones (fibra de carbono, felpa…).
+ * Mapas PBR de los objetos del hero (normal, roughness, sheen roughness y anisotropía), generados
+ * en el navegador sin imágenes descargadas. Los patrones están en ./patrones.js.
+ *
+ * Flujo, sin tirón al cargar el hero:
+ *   1. `conMapas(material, patron, destino)` pone texturas planas de 1×1 en cada ranura; el objeto se
+ *      ve con su material de siempre y el shader ya nace con los mapas (no se recompila después).
+ *   2. `mejorarTexturas(objeto)` pide los mapas a un Web Worker (o, si no hay Worker, los genera
+ *      en el hilo principal por tramos dentro de requestIdleCallback).
+ *   3. Al llegar, se cambian las texturas y `avanzarMejora(objeto, delta)` hace un fundido corto
+ *      de la intensidad (normalScale, roughness…) hasta los valores de `destino`.
  */
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, MathUtils, RepeatWrapping, SRGBColorSpace } from 'three';
+import { CONSULTA_MOVIL } from '../hooks/usePreferenciasLanding';
+import { PATRONES, generarMapas } from './patrones';
 
-/* ── Ruido de valor (determinista) ────────────────────────────── */
-function hash(x, y, semilla) {
-  const s = Math.sin(x * 127.1 + y * 311.7 + semilla * 74.7) * 43758.5453;
-  return s - Math.floor(s);
-}
+/**
+ * Tamaño (escritorio) y repetición de cada patrón. En celular / pantallas táctiles va a la mitad
+ * (máx. 512). Con estos tamaños la generación completa cuesta ~290 ms en escritorio; felpa, poro y
+ * arena van a 512, y los objetos chicos en pantalla (grips, corcho, pelota de golf, caña) a 256.
+ */
+const TEXTURAS = {
+  carbono: { tam: [1024, 1024], repetir: [12, 1] },
+  cinta: { tam: [256, 256], repetir: [1, 1] },
+  felpa: { tam: [512, 512], repetir: [2, 1] },
+  poro: { tam: [512, 512], repetir: [4, 2] },
+  corcho: { tam: [256, 256], repetir: [3, 1] },
+  plumas: { tam: [1024, 256], repetir: [1, 1] },
+  cepillado: { tam: [256, 512], repetir: [1, 4] },
+  ranuras: { tam: [256, 256], repetir: [2, 2] },
+  hoyuelos: { tam: [512, 256], repetir: [1, 1] },
+  arena: { tam: [512, 512], repetir: [3, 3] },
+};
 
-function ruido(x, y, semilla = 0) {
-  const xi = Math.floor(x);
-  const yi = Math.floor(y);
-  const xf = x - xi;
-  const yf = y - yi;
-  const u = xf * xf * (3 - 2 * xf);
-  const v = yf * yf * (3 - 2 * yf);
-  const a = hash(xi, yi, semilla);
-  const b = hash(xi + 1, yi, semilla);
-  const c = hash(xi, yi + 1, semilla);
-  const d = hash(xi + 1, yi + 1, semilla);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
+const ligero = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(`${CONSULTA_MOVIL}, (pointer: coarse)`).matches;
 
-export function fbm(x, y, octavas = 4, semilla = 0) {
-  let valor = 0;
-  let amplitud = 0.5;
-  let frecuencia = 1;
-  for (let i = 0; i < octavas; i++) {
-    valor += amplitud * ruido(x * frecuencia, y * frecuencia, semilla + i);
-    frecuencia *= 2;
-    amplitud *= 0.5;
-  }
-  return valor;
-}
+/** Filtrado anisotrópico (three lo limita al máximo de la GPU). */
+const ANISOTROPIA = 8;
+const DURACION_FUNDIDO = 0.45; // s
 
-/* ── Utilidades de canvas ─────────────────────────────────────── */
-function lienzo(tam) {
-  const c = document.createElement('canvas');
-  c.width = tam;
-  c.height = tam;
-  return c;
-}
+/** Qué mapa del patrón va en cada ranura del material, y su valor neutro (1×1) mientras carga. */
+const RANURAS = {
+  normalMap: { canal: 'normal', plano: [128, 128, 255, 255] },
+  roughnessMap: { canal: 'rugosidad', plano: [255, 255, 255, 255] },
+  sheenRoughnessMap: { canal: 'rugosidad', plano: [255, 255, 255, 255] },
+  anisotropyMap: { canal: 'anisotropia', plano: [255, 128, 255, 255] }, // dirección (1, 0), fuerza 1
+  map: { canal: 'tono', plano: [255, 255, 255, 255], color: true },
+};
 
-function repetible(textura, repetirU = 1, repetirV = 1) {
-  textura.wrapS = RepeatWrapping;
-  textura.wrapT = RepeatWrapping;
-  textura.repeat.set(repetirU, repetirV);
-  textura.anisotropy = 4;
-  return textura;
+function textura(datos, ancho, alto, color = false) {
+  const t = new DataTexture(datos, ancho, alto);
+  if (color) t.colorSpace = SRGBColorSpace; // solo el color; normal/roughness/anisotropía son datos lineales
+  t.wrapS = RepeatWrapping;
+  t.wrapT = RepeatWrapping;
+  t.magFilter = LinearFilter;
+  t.minFilter = LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = ANISOTROPIA;
+  t.needsUpdate = true;
+  return t;
 }
 
 /**
- * Normal map a partir de una función de altura h(x, y) ∈ [0, 1] (píxeles, con envoltura).
- * `fuerza` escala el relieve. Datos lineales (no color): no lleva colorSpace sRGB.
+ * Prepara un material para recibir los mapas de `patron`. `destino`: valores finales una vez
+ * cargados ({ normalScale, roughness, … }); el resto del material no cambia.
  */
-export function normalDesdeAltura(tam, altura, fuerza = 2, repetirU = 1, repetirV = 1) {
-  const alturas = new Float32Array(tam * tam);
-  for (let y = 0; y < tam; y++) for (let x = 0; x < tam; x++) alturas[y * tam + x] = altura(x, y);
-  const en = (x, y) => alturas[((y + tam) % tam) * tam + ((x + tam) % tam)];
-
-  const c = lienzo(tam);
-  const ctx = c.getContext('2d');
-  const img = ctx.createImageData(tam, tam);
-  for (let y = 0; y < tam; y++) {
-    for (let x = 0; x < tam; x++) {
-      const dx = (en(x + 1, y) - en(x - 1, y)) * fuerza;
-      const dy = (en(x, y + 1) - en(x, y - 1)) * fuerza;
-      const largo = Math.hypot(dx, dy, 1);
-      const i = (y * tam + x) * 4;
-      img.data[i] = ((-dx / largo) * 0.5 + 0.5) * 255;
-      img.data[i + 1] = ((dy / largo) * 0.5 + 0.5) * 255;
-      img.data[i + 2] = ((1 / largo) * 0.5 + 0.5) * 255;
-      img.data[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return repetible(new CanvasTexture(c), repetirU, repetirV);
+export function conMapas(material, patron, destino) {
+  const ranuras = ['normalMap', 'roughnessMap'];
+  if (material.sheen > 0) ranuras.push('sheenRoughnessMap');
+  if (material.anisotropy > 0 && PATRONES[patron].anisotropia) ranuras.push('anisotropyMap');
+  if (PATRONES[patron].tono) ranuras.push('map');
+  for (const r of ranuras) material[r] = textura(new Uint8Array(RANURAS[r].plano), 1, 1, RANURAS[r].color);
+  material.normalScale.set(0, 0);
+  material.userData.mejora = { patron, ranuras, destino, desde: null, t: -1 };
+  return material;
 }
 
-/** Mapa en escala de grises (p. ej. roughnessMap o variación de color) desde g(x, y) ∈ [0, 1]. */
-export function grisDesde(tam, gris, repetirU = 1, repetirV = 1, color = false) {
-  const c = lienzo(tam);
-  const ctx = c.getContext('2d');
-  const img = ctx.createImageData(tam, tam);
-  for (let y = 0; y < tam; y++) {
-    for (let x = 0; x < tam; x++) {
-      const g = Math.max(0, Math.min(1, gris(x, y))) * 255;
-      const i = (y * tam + x) * 4;
-      img.data[i] = g;
-      img.data[i + 1] = g;
-      img.data[i + 2] = g;
-      img.data[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  const textura = repetible(new CanvasTexture(c), repetirU, repetirV);
-  if (color) textura.colorSpace = SRGBColorSpace;
-  return textura;
+/* ── Generación: Worker, o requestIdleCallback por tramos ──────── */
+let worker = null;
+let siguienteId = 0;
+const pendientes = new Map();
+
+function cerrarWorker(error) {
+  worker?.terminate();
+  worker = null;
+  for (const { rechazar } of pendientes.values()) rechazar(error);
+  pendientes.clear();
 }
 
-/* ── Patrones ─────────────────────────────────────────────────── */
+function enWorker(nombre, ancho, alto) {
+  if (typeof Worker === 'undefined') return Promise.reject(new Error('Sin Web Worker'));
+  if (!worker) {
+    worker = new Worker(new URL('./texturas.worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => {
+      const p = pendientes.get(data.id);
+      pendientes.delete(data.id);
+      if (data.error) p?.rechazar(new Error(data.error));
+      else p?.resolver({ mapas: data.mapas, ms: data.ms });
+      // Ya no queda trabajo: se libera el hilo
+      if (pendientes.size === 0) cerrarWorker();
+    };
+    worker.onerror = (e) => cerrarWorker(new Error(e.message || 'Error en el Worker de texturas'));
+  }
+  const id = siguienteId++;
+  return new Promise((resolver, rechazar) => {
+    pendientes.set(id, { resolver, rechazar });
+    worker.postMessage({ id, nombre, ancho, alto });
+  });
+}
 
-/** Felpa: fibras finas + ondulación suave. */
-export const alturaFelpa = (x, y) => fbm(x * 0.06, y * 0.06, 3, 1) * 0.55 + hash(x, y, 9) * 0.45;
+const esperarReposo =
+  typeof window !== 'undefined' && 'requestIdleCallback' in window
+    ? (fn) => window.requestIdleCallback(fn, { timeout: 500 })
+    : (fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 16);
 
-/** Cuero con poro fino. */
-export const alturaPoro = (x, y) => {
-  const poro = hash(Math.floor(x / 3), Math.floor(y / 3), 4) > 0.82 ? 0 : 1;
-  return fbm(x * 0.09, y * 0.09, 3, 2) * 0.5 + poro * 0.5;
-};
+function enReposo(nombre, ancho, alto) {
+  return new Promise((resolver, rechazar) => {
+    const it = generarMapas(nombre, ancho, alto);
+    let ms = 0;
+    const tramo = (plazo) => {
+      try {
+        const inicio = performance.now();
+        let paso = it.next();
+        while (!paso.done && plazo.timeRemaining() > 1) paso = it.next();
+        ms += performance.now() - inicio;
+        if (paso.done) resolver({ mapas: paso.value, ms });
+        else esperarReposo(tramo);
+      } catch (error) {
+        rechazar(error);
+      }
+    };
+    esperarReposo(tramo);
+  });
+}
 
-/** Fibra de carbono (sarga 2×2): mechones alternos horizontales y verticales. */
-const TAM_MECHON = 8;
-export const alturaCarbono = (x, y) => {
-  const cx = Math.floor(x / TAM_MECHON);
-  const cy = Math.floor(y / TAM_MECHON);
-  const horizontal = (cx + cy) % 4 < 2;
-  const t = horizontal ? (y % TAM_MECHON) / TAM_MECHON : (x % TAM_MECHON) / TAM_MECHON;
-  return Math.sin(t * Math.PI) * 0.85 + hash(x, y, 3) * 0.15;
-};
-export const grisCarbono = (x, y) => 0.72 + alturaCarbono(x, y) * 0.28;
+/** Texturas de un patrón (una sola vez por página; las comparten todos los materiales). */
+const cache = new Map();
+function texturasDe(nombre) {
+  if (cache.has(nombre)) return cache.get(nombre);
+  const { tam, repetir } = TEXTURAS[nombre];
+  const [ancho, alto] = ligero() ? tam.map((n) => n / 2) : tam;
+  const promesa = enWorker(nombre, ancho, alto)
+    .then((r) => ({ ...r, via: 'worker' }))
+    .catch(() => enReposo(nombre, ancho, alto).then((r) => ({ ...r, via: 'idle' })))
+    .then(({ mapas, ms, via }) => {
+      if (import.meta.env.DEV) console.info(`[texturas] ${nombre} ${ancho}×${alto}: ${ms.toFixed(0)} ms (${via})`);
+      const resultado = {};
+      for (const [canal, datos] of Object.entries(mapas)) {
+        if (!datos) continue;
+        resultado[canal] = textura(datos, ancho, alto, canal === 'tono');
+        resultado[canal].repeat.set(...repetir);
+      }
+      return resultado;
+    });
+  promesa.catch(() => cache.delete(nombre)); // si falla, se puede reintentar al volver a montar
+  cache.set(nombre, promesa);
+  return promesa;
+}
 
-/** Superficie mate rugosa (pala). */
-export const alturaMate = (x, y) => fbm(x * 0.12, y * 0.12, 4, 6) * 0.7 + hash(x, y, 7) * 0.3;
+/* ── Cambio y fundido ─────────────────────────────────────────── */
+function materialesConMejora(objeto) {
+  const lista = new Set();
+  objeto.traverse((hijo) => {
+    if (!hijo.isMesh) return;
+    for (const m of Array.isArray(hijo.material) ? hijo.material : [hijo.material]) if (m.userData.mejora) lista.add(m);
+  });
+  return [...lista];
+}
+
+/** Pide los mapas de todos los materiales del objeto. Devuelve la función para cancelar. */
+export function mejorarTexturas(objeto) {
+  let vigente = true;
+  const materiales = materialesConMejora(objeto);
+  objeto.userData.materialesMejora = materiales;
+  for (const m of materiales) {
+    const mejora = m.userData.mejora;
+    texturasDe(mejora.patron)
+      .then((texturas) => {
+        if (!vigente || mejora.t >= 0) return;
+        for (const r of mejora.ranuras) {
+          m[r].dispose();
+          m[r] = texturas[RANURAS[r].canal];
+        }
+        mejora.desde = Object.fromEntries(Object.keys(mejora.destino).map((k) => [k, k === 'normalScale' ? 0 : m[k]]));
+        mejora.t = 0;
+      })
+      .catch((error) => console.error('[texturas] No se pudieron generar los mapas:', error)); // se queda el material plano
+  }
+  return () => {
+    vigente = false;
+  };
+}
+
+/** Avanza el fundido de los mapas recién llegados (llamar en cada cuadro). */
+export function avanzarMejora(objeto, delta) {
+  for (const m of objeto.userData.materialesMejora ?? []) {
+    const mejora = m.userData.mejora;
+    if (mejora.t < 0 || mejora.t >= 1) continue;
+    mejora.t = Math.min(1, mejora.t + delta / DURACION_FUNDIDO);
+    const e = MathUtils.smoothstep(mejora.t, 0, 1);
+    for (const [k, final] of Object.entries(mejora.destino)) {
+      const valor = MathUtils.lerp(mejora.desde[k], final, e);
+      if (k === 'normalScale') m.normalScale.set(valor, valor);
+      else m[k] = valor;
+    }
+  }
+}

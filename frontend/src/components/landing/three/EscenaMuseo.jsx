@@ -15,6 +15,7 @@ import { extruirSvg } from './extruirSvg';
 import { MODELOS_GLB, cargarGLB } from './modelosGlb';
 import { crearBalon, crearGallito, crearPala, crearPaloGolf, crearPelotaTenis, crearRaqueta, liberar } from './objetos';
 import { Entorno, crearMaterialCromo } from './vidrio';
+import { avanzarMejora, mejorarTexturas } from './texturas';
 
 const GRADOS_10 = MathUtils.degToRad(10);
 
@@ -109,6 +110,8 @@ function Objeto({ def, progresoRef, alEntrar, alSalir }) {
   const [x, y0, z0] = pos;
   const contenido = useMemo(() => def.crear(), [def]);
   useEffect(() => () => liberar(contenido), [contenido]);
+  // Mapas PBR fuera del hilo principal; mientras tanto se ve el material base
+  useEffect(() => mejorarTexturas(contenido), [contenido]);
 
   // Opcional: si hay un GLB configurado para este objeto (modelosGlb.js), reemplaza al procedural
   const [modelo, setModelo] = useState(null);
@@ -131,6 +134,7 @@ function Objeto({ def, progresoRef, alEntrar, alSalir }) {
   }, [def.id]);
 
   useFrame((estado, delta) => {
+    avanzarMejora(contenido, delta);
     const g = grupo.current;
     if (!g) return;
     const p = progresoRef.current || 0;

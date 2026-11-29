@@ -1,6 +1,7 @@
 const panel = require('../services/instructorPanelService');
 const ServiceError = require('../services/serviceError');
 const { isEscalated } = require('../services/escalate');
+const { normalizarIp } = require('../utils/auditLogger');
 
 /**
  * Escalado → errorHandler; ServiceError → su respuesta.
@@ -39,7 +40,7 @@ const instructorController = {
     const usuarioId = req.user.usuario_id;
 
     try {
-      await panel.registrarAsistencia({ sesionId, socioId, fecha, presente }, usuarioId, req.ip);
+      await panel.registrarAsistencia({ sesionId, socioId, fecha, presente }, usuarioId, normalizarIp(req.ip));
       res.json({ message: 'Asistencia registrada correctamente' });
     } catch (error) {
       handleError(res, error, 'registrarAsistencia', 'Error al registrar asistencia');

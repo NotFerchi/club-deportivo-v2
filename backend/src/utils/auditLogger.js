@@ -1,7 +1,18 @@
 const pool = require('../config/database');
 
+// Un socket dual-stack reporta la IPv4 del cliente como "::ffff:a.b.c.d" (Windows, por ejemplo)
+// y uno solo IPv4 como "a.b.c.d" (Linux). Se guarda siempre la forma IPv4 para que el log no
+// dependa de la plataforma. Cualquier otra dirección se devuelve intacta.
+const IPV4_MAPEADA = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i;
+
+function normalizarIp(ip) {
+  if (typeof ip !== 'string') return ip;
+  const match = ip.match(IPV4_MAPEADA);
+  return match ? match[1] : ip;
+}
+
 function getIp(req) {
-  return (
+  return normalizarIp(
     req.headers?.['x-forwarded-for']?.split(',')[0]?.trim() ||
     req.socket?.remoteAddress ||
     req.ip ||
@@ -34,4 +45,4 @@ async function logAudit(req, data = {}) {
   }
 }
 
-module.exports = { logAudit };
+module.exports = { logAudit, normalizarIp };

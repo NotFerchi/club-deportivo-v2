@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import './AuthShell.css';
 
 /**
@@ -23,6 +24,7 @@ import './AuthShell.css';
  * Props:
  *   imageDesktop / imageMobile - fotos de fondo (URLs importadas con Vite); decorativas
  *   logo, logoAlt     - logotipo blanco y su texto alternativo
+ *   logoHref          - ruta a la que lleva el logo (p. ej. "/"); opcional, sin ella el logo no es enlace
  *   title, subtitle   - lema de escritorio
  *   mobileTitle, mobileSubtitle - lema del móvil; si faltan se usa el de escritorio
  *   panelIntro        - encabezado del panel en escritorio (nodo)
@@ -35,6 +37,7 @@ export function AuthShell({
   imageMobile,
   logo,
   logoAlt,
+  logoHref,
   title,
   subtitle,
   mobileTitle,
@@ -57,7 +60,13 @@ export function AuthShell({
 
       <div className="ui-auth__layout">
         <header className="ui-auth__brand">
-          <img className="ui-auth__logo" src={logo} alt={logoAlt} />
+          {logoHref ? (
+            <Link className="ui-auth__logo-link" to={logoHref} aria-label={`${logoAlt} - volver al inicio`}>
+              <img className="ui-auth__logo" src={logo} alt="" />
+            </Link>
+          ) : (
+            <img className="ui-auth__logo" src={logo} alt={logoAlt} />
+          )}
           <div className={hasMobileHero ? 'ui-auth__hero ui-auth--desktop-only' : 'ui-auth__hero'}>
             {title && <h1 className="ui-auth__title">{title}</h1>}
             {subtitle && <p className="ui-auth__subtitle">{subtitle}</p>}

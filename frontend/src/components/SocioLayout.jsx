@@ -8,6 +8,7 @@ import {
 import { apiRequest } from '../services/api'
 import { useNotificacionesSocio } from '../hooks/useNotificacionesSocio'
 import { MemberTabBar } from './ui'
+import brand from '../config/brand'
 import '../../css/socio/DashboardSocio.css'
 import '../../css/socio/Reservas.css'
 import '../../css/socio/Ludoteca.css'
@@ -282,7 +283,9 @@ function SocioLayout({ children, activeTab = 'inicio', title }) {
       {/* ── HEADER ──────────────────────────────────────────── */}
       <header className="ds-top-bar">
         <div className="ds-container-fluid">
-          <h1 className="ds-brand-logo">Club Social y Deportivo</h1>
+          <h1 className="ds-brand-logo">
+            <img src={brand.logos.principalA.logotipo.azul} alt={`${brand.nombre} · ${brand.club}`} />
+          </h1>
 
           <div className="ds-user-actions">
             <button className="ds-qr-btn" onClick={handleOpenQR}>

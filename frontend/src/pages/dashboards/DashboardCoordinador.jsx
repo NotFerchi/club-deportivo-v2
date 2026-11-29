@@ -7,7 +7,7 @@ import {
 import { useNotification } from '../../context/NotificationContext';
 import '../../../css/Dashboard.css';
 import GestionTorneosPersonal from '../../components/torneos-gestion/GestionTorneosPersonal';
-import ControlLudoteca from './recepcion/ControlLudoteca';
+import Ludoteca from './admin/Ludoteca';
 
 import DashboardResumen    from './coordinador/DashboardResumen';
 import VistaSocios         from './coordinador/VistaSocios';
@@ -115,7 +115,7 @@ function DashboardCoordinador() {
     if (activeTab === 'torneos')    return (
       <GestionTorneosPersonal puedeEditar etiquetaAccion="Acción del coordinador" />
     );
-    if (activeTab === 'ludoteca') return <ControlLudoteca />;
+    if (activeTab === 'ludoteca') return <Ludoteca />;
     if (activeTab === 'disciplinas') return (
       <>
         {/* Sub-tabs disciplinas */}

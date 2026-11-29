@@ -1,13 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertCircle, Calendar, CheckCircle, Clock, DoorOpen, Download,
-  Eye, LogOut, Mail, Pencil, Printer, QrCode, RefreshCw, UserPlus, Users
+  Calendar, CheckCircle, Clock, Download, Eye, LogOut, Mail, Pencil,
+  Plus, Printer, QrCode, RefreshCw, Search, UserPlus, Users
 } from 'lucide-react';
 import { adminApi } from '../../../services/api';
 import { useNotification } from '../../../context/NotificationContext';
-import { ErrorState, FilterSelect, LoadingState, ModuleHeader, SearchInput, StatCard } from '../../../components/admin/AdminUI';
-import { Alert, Button, Input, Modal, Table } from '../../../components/ui';
+import {
+  Alert, Badge, Button, Checkbox, EmptyState, ErrorState,
+  IconButton, Input, LoadingState, Modal, SegmentedControl, Select, SelectTile, SocioPicker,
+  Stack, Text, Textarea
+} from '../../../components/ui';
 import { formatDateTime, normalizeText } from '../../../utils/adminData';
+import { CabeceraModal } from './CabeceraModal';
+import { brand } from '../../../config/brand';
+import './Ludoteca.css';
+import './RecepcionVisitas.css';
 
 const MX_TIMEZONE = 'America/Mexico_City';
 
@@ -51,11 +58,95 @@ function getAnfitrionNombre(visita) {
   return socioId ? `Socio #${socioId}` : '';
 }
 
+function formatCorto(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('es-MX', { timeZone: MX_TIMEZONE, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
 function formatHour(value) {
   if (!value) return '-';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleTimeString('es-MX', { timeZone: MX_TIMEZONE, hour: '2-digit', minute: '2-digit' });
+}
+
+const TIPOS_PASE = [
+  { value: 'visita', title: 'Visita', meta: 'Entra con un socio anfitrión' },
+  { value: 'dia', title: 'Pase de un día', meta: 'No requiere anfitrión' }
+];
+
+const nombreSocio = (s) => [s.nombres, s.apellido_paterno, s.apellido_materno].filter(Boolean).join(' ').trim();
+
+const filtrarSocios = (socios, texto) => {
+  const term = normalizeText(texto);
+  if (!term) return socios;
+  return socios.filter(s =>
+    [s.nombres, s.apellido_paterno, s.apellido_materno, s.email, s.numero_socio, s.tipo_socio, s.tipo]
+      .some(v => normalizeText(v).includes(term))
+  );
+};
+
+const opcionSocio = (s) => ({
+  id: s.socio_id,
+  nombre: nombreSocio(s),
+  numero: s.numero_socio || '',
+  detalle: [s.email || 'Sin correo', s.tipo_socio || s.tipo || 'Socio'].join(' · ')
+});
+
+function Dato({ label, children }) {
+  return (
+    <div className="visitas-dato">
+      <Text variant="caption">{label}</Text>
+      <div className="visitas-dato__valor">{children}</div>
+    </div>
+  );
+}
+
+
+function iniciales(nombre) {
+  const partes = String(nombre || '').trim().split(/\s+/).filter(Boolean);
+  if (partes.length === 0) return '?';
+  return (partes[0][0] + (partes[1]?.[0] || '')).toUpperCase();
+}
+
+function horaMX(ts) {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return null;
+  return Number(d.toLocaleString('en-US', { timeZone: MX_TIMEZONE, hour: 'numeric', hour12: false })) % 24;
+}
+
+function diaMX(ts) {
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-CA', { timeZone: MX_TIMEZONE });
+}
+
+// Entradas de hoy en cada una de las últimas 6 horas
+function entradasPorHora(registros) {
+  const hoy = diaMX(new Date());
+  const horaActual = horaMX(new Date());
+  const horas = [];
+  for (let i = 5; i >= 0; i -= 1) {
+    const h = horaActual - i;
+    if (h >= 0) horas.push(h);
+  }
+  const datos = horas.map((h) => ({
+    hora: h,
+    valor: registros.filter((r) => diaMX(r.hora_entrada) === hoy && horaMX(r.hora_entrada) === h).length
+  }));
+  const max = Math.max(0, ...datos.map((d) => d.valor));
+  const pico = max > 0 ? datos.find((d) => d.valor === max) : null;
+  return { datos, max, pico };
+}
+
+function tiempoDentro(ts) {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return '';
+  const min = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return h === 0 ? `${m} min` : `${h} h ${String(m).padStart(2, '0')} min`;
 }
 
 function RecepcionVisitas() {
@@ -65,8 +156,6 @@ function RecepcionVisitas() {
   const [socios, setSocios] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
   const [formData, setFormData] = useState(initialFormData);
   const [socioSelectorTerm, setSocioSelectorTerm] = useState('');
   const [filtro, setFiltro] = useState('');
@@ -105,16 +194,7 @@ function RecepcionVisitas() {
 
   useEffect(() => { fetchData(); }, []);
 
-  useEffect(() => {
-    if (!showSuccess) return undefined;
-    const t = setTimeout(() => setShowSuccess(false), 3200);
-    return () => clearTimeout(t);
-  }, [showSuccess]);
-
-  const showToast = (message) => {
-    setSuccessMessage(message);
-    setShowSuccess(true);
-  };
+  const showToast = (message) => toast(message, 'success');
 
   const resetModalState = () => {
     setShowModal(false);
@@ -122,23 +202,9 @@ function RecepcionVisitas() {
     setSocioSelectorTerm('');
   };
 
-  const filteredSocios = useMemo(() => {
-    const term = normalizeText(socioSelectorTerm);
-    if (!term) return socios;
-    return socios.filter(s =>
-      [s.nombres, s.apellido_paterno, s.apellido_materno, s.email, s.numero_socio, s.tipo_socio, s.tipo]
-        .some(v => normalizeText(v).includes(term))
-    );
-  }, [socios, socioSelectorTerm]);
+  const filteredSocios = useMemo(() => filtrarSocios(socios, socioSelectorTerm), [socios, socioSelectorTerm]);
 
-  const filteredSociosEdit = useMemo(() => {
-    const term = normalizeText(editSocioTerm);
-    if (!term) return socios;
-    return socios.filter(s =>
-      [s.nombres, s.apellido_paterno, s.apellido_materno, s.email, s.numero_socio, s.tipo_socio, s.tipo]
-        .some(v => normalizeText(v).includes(term))
-    );
-  }, [socios, editSocioTerm]);
+  const filteredSociosEdit = useMemo(() => filtrarSocios(socios, editSocioTerm), [socios, editSocioTerm]);
 
   const registrarVisita = async (event) => {
     event.preventDefault();
@@ -353,207 +419,297 @@ function RecepcionVisitas() {
     });
   }, [historial, filtro, filterHistorial]);
 
-  const kpiCards = [
-    { label: 'Pases Activos', value: kpis.activos, Icon: Users, tone: 'blue' },
-    { label: 'Finalizados', value: kpis.finalizadas, Icon: CheckCircle, tone: 'green' },
-    { label: 'Visitas', value: kpis.visitas, Icon: UserPlus, tone: 'purple' },
-    { label: 'Pases de un Día', value: kpis.pasesDia, Icon: Calendar, tone: 'amber' }
-  ];
+  const ocupacion = useMemo(() => entradasPorHora(historial), [historial]);
+  const idDe = (v) => v.visita_id || v.pase_id;
+  const tipoBadge = (r) => (
+    <Badge variant={r.tipo_pase === 'dia' ? 'warning' : 'info'}>{r.tipo_pase === 'dia' ? 'Pase de un día' : 'Visita'}</Badge>
+  );
 
-  const historialColumns = [
-    { key: 'visitante', header: 'Visitante', render: registro => <strong>{getVisitanteNombre(registro)}</strong> },
-    {
-      key: 'tipo',
-      header: 'Tipo',
-      render: registro => (
-        <span className={registro.tipo_pase === 'dia' ? 'badge-warning' : 'badge-success'}>
-          {registro.tipo_pase === 'dia' ? 'Pase de un día' : 'Visita'}
-        </span>
-      ),
-    },
-    { key: 'anfitrion', header: 'Anfitrión', render: registro => getAnfitrionNombre(registro) || '-' },
-    { key: 'entrada', header: 'Entrada', render: registro => formatDateTime(registro.hora_entrada) },
-    { key: 'salida', header: 'Salida', render: registro => (registro.hora_salida ? formatDateTime(registro.hora_salida) : '-') },
-    {
-      key: 'estado',
-      header: 'Estado',
-      render: registro => (
-        <span className={registro.hora_salida ? 'badge-warning' : 'badge-success'}>{registro.hora_salida ? 'Finalizada' : 'Activa'}</span>
-      ),
-    },
-    {
-      key: 'acciones',
-      header: '',
-      render: registro => (
-        <button onClick={() => setViewingVisita(registro)} className="btn-secondary" style={{ padding: '4px 8px', fontSize: 12 }} title="Ver detalle">
-          <Eye size={13} />
-        </button>
-      ),
-    },
-  ];
+  const socioElegido = (id) => {
+    const s = socios.find(x => String(x.socio_id) === String(id));
+    return s ? opcionSocio(s) : null;
+  };
 
-  if (loading) return <LoadingState message="Cargando recepcion..." />;
+  const cambiarTipo = (setData, setTerm) => (next) => {
+    setData(prev => ({ ...prev, tipo_pase: next, socio_id: next === 'visita' ? prev.socio_id : '' }));
+    if (next !== 'visita') setTerm('');
+  };
+
+  const renderTipo = (data, setData, setTerm) => (
+    <Stack direction="row" gap={12} grow minChild={200}>
+      {TIPOS_PASE.map(tp => (
+        <SelectTile
+          key={tp.value}
+          title={tp.title}
+          meta={tp.meta}
+          selected={data.tipo_pase === tp.value}
+          onClick={() => cambiarTipo(setData, setTerm)(tp.value)}
+        />
+      ))}
+    </Stack>
+  );
+
+  const renderAnfitrion = (data, setData, term, setTerm, lista, requerido) => (
+    <SocioPicker
+      variant="solid"
+      withinDialog
+      markRequired={requerido}
+      label="Socio anfitrión"
+      placeholder="Buscar por nombre, correo o número de socio"
+      value={socioElegido(data.socio_id)}
+      onChange={(op) => { setData(prev => ({ ...prev, socio_id: op ? op.id : '' })); if (!op) setTerm(''); }}
+      onSearch={setTerm}
+      options={lista.slice(0, 8).map(opcionSocio)}
+      minChars={0}
+    />
+  );
+
+  if (loading) return <LoadingState rows={4} label="Cargando recepción..." />;
   if (loadError) return <ErrorState message={loadError} onRetry={fetchData} />;
 
+  const qrVigencia = qrModal.expiraEn
+    ? new Date(qrModal.expiraEn).toLocaleString('es-MX', { timeZone: MX_TIMEZONE })
+    : '24 horas';
+
   return (
-    <div className="chart-box">
-      {showSuccess && (
-        <div className="success-toast">
-          <CheckCircle size={20} />
-          <span>{successMessage}</span>
+    <Stack gap={24}>
+      <section className="lud-top" aria-label="Resumen de accesos">
+        <div className="lud-hero">
+          <img className="lud-hero__marca" src={brand.logos.atleta.simbolo.blanco} alt="" aria-hidden="true" />
+          <div className="lud-hero__fila">
+            <span className="lud-hero__badge"><span className="lud-hero__dot" />Accesos en tiempo real</span>
+            <button type="button" className="lud-hero__btn" onClick={() => setShowModal(true)}>
+              <UserPlus size={20} />
+              Registrar pase
+            </button>
+          </div>
+          <div className="lud-hero__fila lud-hero__fila--abajo">
+            <div>
+              <div className="lud-hero__cifra">
+                <span className="lud-hero__num">{visitasActivas.length}</span>
+                <span className="lud-hero__txt">{visitasActivas.length === 1 ? 'visita dentro' : 'visitas dentro'} del club</span>
+              </div>
+              <p className="lud-hero__cap">{kpis.visitas} con socio anfitrión · {kpis.pasesDia} {kpis.pasesDia === 1 ? 'pase' : 'pases'} de un día · {historial.length} registros en 7 días</p>
+            </div>
+            <div className="lud-chart" role="img" aria-label="Entradas por hora">
+              <div className="lud-chart__head">
+                <span>Entradas por hora</span>
+                <span className="lud-chart__pico">{ocupacion.pico ? `Hora pico: ${ocupacion.pico.hora}:00 hrs` : 'Sin entradas hoy'}</span>
+              </div>
+              <div className="lud-chart__bars">
+                {ocupacion.datos.map((d) => {
+                  const esPico = ocupacion.pico?.hora === d.hora;
+                  const alto = ocupacion.max ? Math.max(6, Math.round((d.valor / ocupacion.max) * 30)) : 6;
+                  return (
+                    <div key={d.hora} className="lud-chart__col">
+                      <div className={esPico ? 'lud-chart__bar lud-chart__bar--pico' : 'lud-chart__bar'} style={{ height: `${alto}px` }} title={`${d.valor} entradas`} />
+                      <span className={esPico ? 'lud-chart__h lud-chart__h--pico' : 'lud-chart__h'}>{d.hora}h</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
-      )}
 
-      <ModuleHeader
-        icon={DoorOpen}
-        title="Recepción y Control de Visitas"
-        subtitle={`Activas: ${visitasActivas.length} | Historial 7 días: ${historial.length}`}
-        actions={(
-          <>
-            <SearchInput value={filtro} onChange={setFiltro} placeholder="Buscar visitante o anfitrión" />
-            <Button variant="secondary" onClick={cerrarVencidas} disabled={closingVisits}>
-              <RefreshCw size={16} className={closingVisits ? 'icon-spin' : ''} /> {closingVisits ? 'Cerrando...' : 'Cerrar vencidas'}
-            </Button>
-            <Button onClick={() => setShowModal(true)}>
-              <UserPlus size={16} /> Nueva Visita
-            </Button>
-          </>
+        <div className="lud-kpis">
+          <div className="lud-kpi lud-kpi--green">
+            <div className="lud-kpi__fila">
+              <span className="lud-kpi__label">Finalizados</span>
+              <span className="lud-kpi__icono"><CheckCircle size={22} /></span>
+            </div>
+            <div>
+              <span className="lud-kpi__num">{kpis.finalizadas}</span>
+              <span className="lud-kpi__hint">Salidas de los últimos 7 días</span>
+            </div>
+          </div>
+          <div className="lud-kpi lud-kpi--amber">
+            <div className="lud-kpi__fila">
+              <span className="lud-kpi__label">Pases de un día</span>
+              <span className="lud-kpi__icono"><Calendar size={22} /></span>
+            </div>
+            <div>
+              <span className="lud-kpi__num">{kpis.pasesDia}</span>
+              <span className="lud-kpi__hint">Sin socio anfitrión</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="lud-activos" aria-label="Visitas activas">
+        <div className="lud-activos__head">
+          <h2>Visitas activas</h2>
+          <span className="lud-contador">{visitasFiltradas.length} {visitasFiltradas.length === 1 ? 'activa' : 'activas'}</span>
+          <label className="lud-buscador lud-buscador--fin">
+            <Search size={18} />
+            <input
+              type="search"
+              placeholder="Buscar visitante o anfitrión..."
+              value={filtro}
+              onChange={e => setFiltro(e.target.value)}
+              aria-label="Buscar visitante o anfitrión"
+            />
+          </label>
+        </div>
+        {visitasFiltradas.length === 0 ? (
+          <EmptyState
+            icon={<Users size={24} />}
+            title="Sin visitas activas"
+            message="No hay visitas dentro del club en este momento."
+            action={<Button onClick={() => setShowModal(true)}><Plus size={16} /> Registrar pase</Button>}
+          />
+        ) : (
+          <div className="lud-grid">
+            {visitasFiltradas.map((visita, i) => {
+              const dia = visita.tipo_pase === 'dia';
+              return (
+                <article key={idDe(visita)} className="lud-nino">
+                  <div>
+                    <div className="lud-nino__top">
+                      <span className={`lud-avatar lud-avatar--${dia ? 'amber' : ['sky', 'green', 'violet'][i % 3]}`}>{iniciales(getVisitanteNombre(visita))}</span>
+                      <div className="lud-nino__datos">
+                        <h3 className="lud-nino__nombre">{getVisitanteNombre(visita)}</h3>
+                        <span className={dia ? 'lud-pill lud-pill--por-vencer' : 'lud-pill lud-pill--curso'}>
+                          <span className="lud-pill__dot" />
+                          {dia ? 'Pase de un día' : 'Visita'}
+                        </span>
+                        <p className="lud-nino__tutor">
+                          {dia ? 'Sin socio anfitrión' : `Anfitrión: ${getAnfitrionNombre(visita) || 'Sin socio asociado'}`}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="lud-nino__tiempo">
+                      <span>Entrada {formatHour(visita.hora_entrada)}</span>
+                      <strong>{tiempoDentro(visita.hora_entrada)} dentro</strong>
+                    </div>
+                    <p className="lud-nino__contacto">
+                      {visita.correo || visita.telefono || 'Sin contacto'}
+                      {(visita.observaciones || visita.motivo) ? ` · ${visita.observaciones || visita.motivo}` : ''}
+                    </p>
+                  </div>
+                  <div className="lud-acciones-dos">
+                    <button type="button" className="lud-btn-salida" onClick={() => setViewingVisita(visita)}>
+                      <Eye size={16} /> Detalle
+                    </button>
+                    <button
+                      type="button"
+                      className="lud-btn-salida lud-btn-salida--navy"
+                      disabled={savingExit === idDe(visita)}
+                      onClick={() => registrarSalida(idDe(visita))}
+                    >
+                      <LogOut size={16} /> {savingExit === idDe(visita) ? 'Guardando...' : 'Finalizar'}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         )}
-      />
+      </section>
 
-      <div className="recepcion-kpi-row">
-        {kpiCards.map(({ label, value, Icon, tone }) => (
-          <article key={label} className={`recepcion-kpi-card tone-${tone}`}>
-            <div className="recepcion-kpi-icon"><Icon size={20} /></div>
-            <div><strong>{value}</strong><p>{label}</p></div>
-          </article>
-        ))}
-      </div>
-
-      <div className="admin-filter-row">
-        <FilterSelect label="Historial" value={filterHistorial} onChange={setFilterHistorial}>
-          <option value="">Todos</option>
-          <option value="activas">Activas</option>
-          <option value="finalizadas">Finalizadas</option>
-        </FilterSelect>
-      </div>
-
-      <div style={{ marginBottom: '2rem' }}>
-        <h5 className="chart-title-row"><Users size={18} /> Visitas Activas ({visitasFiltradas.length})</h5>
-        <div className="grid-auto">
-          {visitasFiltradas.length === 0 && (
-            <div className="recepcion-empty-state"><p>No hay visitas activas en este momento.</p></div>
-          )}
-          {visitasFiltradas.map(visita => (
-            <article key={visita.visita_id || visita.pase_id} className="espacio-card-modern">
-              <div className="espacio-header">
-                <div>
-                  <h3 className="espacio-title">{getVisitanteNombre(visita)}</h3>
-                  <p className="espacio-sub">
-                    {visita.tipo_pase === 'dia' ? 'Pase de un día' : 'Visita'}
-                    {visita.identificacion ? ` • ID: ${visita.identificacion}` : ''}
-                  </p>
-                </div>
-                <span className="badge-success"><Clock size={13} /> {formatHour(visita.hora_entrada)}</span>
-              </div>
-              <div className="espacio-body">
-                <div className="espacio-stat">
-                  <span className="stat-label">Anfitrión</span>
-                  <span className="stat-value">{getAnfitrionNombre(visita) || 'Sin socio asociado'}</span>
-                </div>
-                <div className="espacio-stat">
-                  <span className="stat-label">Contacto</span>
-                  <span className="stat-value">{visita.correo || visita.telefono || '-'}</span>
-                </div>
-                <div className="espacio-stat">
-                  <span className="stat-label">Observaciones</span>
-                  <span className="stat-value">{visita.observaciones || visita.motivo || 'Sin observaciones'}</span>
-                </div>
-              </div>
-              <div className="espacio-footer">
-                <Button variant="secondary" onClick={() => setViewingVisita(visita)} title="Ver detalle">
-                  <Eye size={14} /> Detalle
-                </Button>
-                <Button
-                  onClick={() => registrarSalida(visita.visita_id || visita.pase_id)}
-                  disabled={savingExit === (visita.visita_id || visita.pase_id)}
+      <section className="lud-historial" aria-label="Historial de visitas">
+        <div className="lud-historial__head">
+          <div>
+            <h2 className="lud-historial__titulo">Historial de los últimos 7 días</h2>
+            <p className="lud-historial__sub">Registro de pases y visitas con su entrada y salida</p>
+          </div>
+          <div className="lud-historial__tools">
+            <div className="lud-tags" role="group" aria-label="Filtrar historial">
+              {[['', 'Todos'], ['activas', 'Activas'], ['finalizadas', 'Finalizadas']].map(([val, txt]) => (
+                <button
+                  key={txt}
+                  type="button"
+                  className={['lud-tag', filterHistorial === val && 'lud-tag--on-navy'].filter(Boolean).join(' ')}
+                  aria-pressed={filterHistorial === val}
+                  onClick={() => setFilterHistorial(val)}
                 >
-                  <LogOut size={14} /> {savingExit === (visita.visita_id || visita.pase_id) ? 'Guardando...' : 'Registrar salida'}
-                </Button>
-              </div>
-            </article>
-          ))}
+                  {txt}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="lud-btn-salida lud-btn-chico" onClick={cerrarVencidas} disabled={closingVisits}>
+              <RefreshCw size={16} /> {closingVisits ? 'Cerrando...' : 'Cerrar vencidas'}
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div>
-        <h5 className="chart-title-row"><Clock size={18} /> Historial de visitas (últimos 7 días)</h5>
-        <Table
-          columns={historialColumns}
-          data={historialFiltrado}
-          getRowKey={registro => registro.visita_id || registro.pase_id}
-          emptyMessage="No hay registros para mostrar."
-        />
-      </div>
+        {historialFiltrado.length === 0 ? (
+          <EmptyState compact title="Sin registros" message="No hay registros para mostrar." />
+        ) : (
+          <div className="lud-tabla-wrap">
+            <table className="lud-tabla">
+              <thead>
+                <tr><th>Visitante</th><th>Tipo</th><th>Anfitrión</th><th>Entrada</th><th>Salida</th><th>Estado</th><th className="lud-der">Acciones</th></tr>
+              </thead>
+              <tbody>
+                {historialFiltrado.map((r) => {
+                  const fin = Boolean(r.hora_salida);
+                  const dia = r.tipo_pase === 'dia';
+                  return (
+                    <tr key={idDe(r)}>
+                      <td className="lud-fuerte">{getVisitanteNombre(r)}</td>
+                      <td><span className={dia ? 'lud-pill lud-pill--por-vencer' : 'lud-pill lud-pill--curso'}><span className="lud-pill__dot lud-pill__dot--sm" />{dia ? 'Pase de un día' : 'Visita'}</span></td>
+                      <td>{getAnfitrionNombre(r) || '—'}</td>
+                      <td className="lud-suave">{formatCorto(r.hora_entrada)}</td>
+                      <td className="lud-suave">{fin ? formatCorto(r.hora_salida) : '—'}</td>
+                      <td><span className={fin ? 'lud-pill lud-pill--neutro' : 'lud-pill lud-pill--en-tiempo'}><span className="lud-pill__dot lud-pill__dot--sm" />{fin ? 'Finalizada' : 'Activa'}</span></td>
+                      <td className="lud-der">
+                        <div className="visitas-acciones">
+                          <IconButton label="Ver detalle" onClick={() => setViewingVisita(r)}><Eye size={16} /></IconButton>
+                          <IconButton label="Editar" onClick={() => openEdit(r)}><Pencil size={16} /></IconButton>
+                          {!fin && <IconButton label="Ver QR" onClick={() => verQr(r)} disabled={loadingQr}><QrCode size={16} /></IconButton>}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
-      {/* QR Modal */}
       <Modal
         isOpen={qrModal.open}
         onClose={() => setQrModal(prev => ({ ...prev, open: false }))}
-        portal={false}
         maxWidth={420}
-        title="QR de Acceso Generado"
-        footer={(
-          <Button onClick={() => { setQrModal(prev => ({ ...prev, open: false })); showToast('Visita registrada correctamente'); }}>
-            Cerrar
-          </Button>
-        )}
+        hideHeader
+        title="QR de acceso generado"
+        footer={<Button onClick={() => setQrModal(prev => ({ ...prev, open: false }))}>Cerrar</Button>}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-          <p style={{ margin: 0, fontWeight: 600, fontSize: 16, color: '#1e3a5f' }}>{qrModal.nombre}</p>
-          {!qrModal.correo && (
-            <Alert variant="warning">Registrado sin correo: no se enviará la confirmación por email</Alert>
-          )}
-          <img ref={qrPrintRef} src={qrModal.qrImage} alt="QR de acceso" style={{ width: 220, height: 220, border: '4px solid #dbeafe', borderRadius: 12 }} />
-          <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
-            Válido hasta: {qrModal.expiraEn ? new Date(qrModal.expiraEn).toLocaleString('es-MX', { timeZone: MX_TIMEZONE }) : '24 horas'}
-          </p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <Button variant="secondary" onClick={handlePrintQr}>
-              <Printer size={15} /> Imprimir
-            </Button>
-            <Button variant="secondary" onClick={handleDownloadQr}>
-              <Download size={15} /> Descargar
-            </Button>
-            <Button variant="secondary" onClick={handleEmailQr} disabled={!qrModal.correo}>
-              <Mail size={15} /> Enviar por correo
-            </Button>
-          </div>
-        </div>
+        <CabeceraModal icono={<QrCode size={22} />} titulo="QR de acceso generado" subtitulo="Muéstralo en el acceso del club." onClose={() => setQrModal(prev => ({ ...prev, open: false }))} />
+        <Stack gap={12} align="center">
+          <Text variant="subheading">{qrModal.nombre}</Text>
+          {!qrModal.correo && <Alert variant="warning">Registrado sin correo: no se enviará la confirmación por email</Alert>}
+          <img ref={qrPrintRef} className="visitas-qr" src={qrModal.qrImage} alt="QR de acceso" />
+          <Text variant="small" muted>Válido hasta: {qrVigencia}</Text>
+          <Stack direction="row" gap={8} justify="center">
+            <Button variant="secondary" onClick={handlePrintQr}><Printer size={15} /> Imprimir</Button>
+            <Button variant="secondary" onClick={handleDownloadQr}><Download size={15} /> Descargar</Button>
+            <Button variant="secondary" onClick={handleEmailQr} disabled={!qrModal.correo}><Mail size={15} /> Enviar por correo</Button>
+          </Stack>
+        </Stack>
       </Modal>
 
-      {/* Detail Modal */}
       {viewingVisita && (
         <Modal
           isOpen
           onClose={() => setViewingVisita(null)}
-          portal={false}
-          maxWidth={520}
-          title="Detalle de Visita"
+          maxWidth={560}
+          hideHeader
+          title="Detalle del pase"
           footer={(
             <>
               <Button variant="secondary" onClick={() => setViewingVisita(null)}>Cerrar</Button>
-              <Button variant="secondary" onClick={() => openEdit(viewingVisita)}>
-                <Pencil size={14} /> Editar
-              </Button>
+              <Button variant="secondary" onClick={() => openEdit(viewingVisita)}><Pencil size={14} /> Editar</Button>
               {!viewingVisita.hora_salida && (
                 <>
                   <Button variant="secondary" onClick={() => verQr(viewingVisita)} disabled={loadingQr}>
                     <QrCode size={14} /> {loadingQr ? 'Cargando...' : 'Ver QR'}
                   </Button>
                   <Button
-                    onClick={() => { registrarSalida(viewingVisita.visita_id || viewingVisita.pase_id); setViewingVisita(null); }}
-                    disabled={savingExit === (viewingVisita.visita_id || viewingVisita.pase_id)}
+                    onClick={() => { registrarSalida(idDe(viewingVisita)); setViewingVisita(null); }}
+                    disabled={savingExit === idDe(viewingVisita)}
                   >
                     <LogOut size={14} /> Registrar salida
                   </Button>
@@ -562,328 +718,115 @@ function RecepcionVisitas() {
             </>
           )}
         >
-          <div className="form-row">
-            <div className="form-group">
-              <label>Visitante</label>
-              <p style={{ margin: 0, fontWeight: 600 }}>{getVisitanteNombre(viewingVisita)}</p>
-            </div>
-            <div className="form-group">
-              <label>Tipo de pase</label>
-              <span className={viewingVisita.tipo_pase === 'dia' ? 'badge-warning' : 'badge-success'}>
-                {viewingVisita.tipo_pase === 'dia' ? 'Pase de un día' : 'Visita'}
-              </span>
-            </div>
-            <div className="form-group">
-              <label>Teléfono</label>
-              <p style={{ margin: 0 }}>{viewingVisita.telefono || '-'}</p>
-            </div>
-            <div className="form-group">
-              <label>Correo</label>
-              <p style={{ margin: 0 }}>{viewingVisita.correo || '-'}</p>
-            </div>
-            <div className="form-group">
-              <label>Identificación</label>
-              <p style={{ margin: 0 }}>{viewingVisita.identificacion || '-'}</p>
-            </div>
-            <div className="form-group">
-              <label>Mayor de 16 años</label>
-              <p style={{ margin: 0 }}>{viewingVisita.mayor_16 === false ? 'No' : 'Sí'}</p>
-            </div>
-            <div className="form-group">
-              <label>Socio anfitrión</label>
-              <p style={{ margin: 0 }}>{getAnfitrionNombre(viewingVisita) || 'Sin socio asociado'}</p>
-            </div>
-            <div className="form-group">
-              <label>Número de socio</label>
-              <p style={{ margin: 0 }}>{viewingVisita.numero_socio || '-'}</p>
-            </div>
-            <div className="form-group">
-              <label>Entrada</label>
-              <p style={{ margin: 0 }}>{viewingVisita.hora_entrada ? formatDateTime(viewingVisita.hora_entrada) : '-'}</p>
-            </div>
-            <div className="form-group">
-              <label>Salida</label>
-              <p style={{ margin: 0 }}>{viewingVisita.hora_salida ? formatDateTime(viewingVisita.hora_salida) : 'Aún dentro del club'}</p>
-            </div>
-            <div className="form-group">
-              <label>Estado</label>
-              <span className={viewingVisita.hora_salida ? 'badge-warning' : 'badge-success'}>
-                {viewingVisita.hora_salida ? 'Finalizada' : 'Activa'}
-              </span>
-            </div>
-            <div className="form-group form-group-full">
-              <label>Observaciones</label>
-              <p style={{ margin: 0 }}>{viewingVisita.observaciones || viewingVisita.motivo || 'Sin observaciones'}</p>
+          <CabeceraModal icono={<Eye size={22} />} titulo="Detalle del pase" subtitulo="Datos del visitante, anfitrión y fechas." onClose={() => setViewingVisita(null)} />
+          <div className="visitas-detalle">
+            <Dato label="Visitante"><strong>{getVisitanteNombre(viewingVisita)}</strong></Dato>
+            <Dato label="Tipo de pase">{tipoBadge(viewingVisita)}</Dato>
+            <Dato label="Teléfono">{viewingVisita.telefono || '-'}</Dato>
+            <Dato label="Correo">{viewingVisita.correo || '-'}</Dato>
+            <Dato label="Identificación">{viewingVisita.identificacion || '-'}</Dato>
+            <Dato label="Mayor de 16 años">{viewingVisita.mayor_16 === false ? 'No' : 'Sí'}</Dato>
+            <Dato label="Socio anfitrión">{getAnfitrionNombre(viewingVisita) || 'Sin socio asociado'}</Dato>
+            <Dato label="Número de socio">{viewingVisita.numero_socio || '-'}</Dato>
+            <Dato label="Entrada">{viewingVisita.hora_entrada ? formatDateTime(viewingVisita.hora_entrada) : '-'}</Dato>
+            <Dato label="Salida">{viewingVisita.hora_salida ? formatDateTime(viewingVisita.hora_salida) : 'Aún dentro del club'}</Dato>
+            <Dato label="Estado">
+              <Badge variant={viewingVisita.hora_salida ? 'neutral' : 'success'}>{viewingVisita.hora_salida ? 'Finalizada' : 'Activa'}</Badge>
+            </Dato>
+            <div className="visitas-detalle__full">
+              <Dato label="Observaciones">{viewingVisita.observaciones || viewingVisita.motivo || 'Sin observaciones'}</Dato>
             </div>
           </div>
         </Modal>
       )}
 
-      {/* Edit Modal */}
       <Modal
         isOpen={Boolean(editingVisita)}
         onClose={() => setEditingVisita(null)}
-        portal={false}
-        maxWidth={600}
-        title="Editar Visita"
-        subtitle="Corrige los datos del pase si hubo un error al registrar."
+        maxWidth={640}
+        hideHeader
+        title="Editar pase"
         footer={(
           <>
             <Button variant="secondary" onClick={() => setEditingVisita(null)}>Cancelar</Button>
-            <Button type="submit" form="editar-visita-form" disabled={isEditing}>
-              {isEditing ? 'Guardando...' : 'Guardar cambios'}
-            </Button>
+            <Button type="submit" form="editar-visita-form" disabled={isEditing}>{isEditing ? 'Guardando...' : 'Guardar cambios'}</Button>
           </>
         )}
       >
+        <CabeceraModal icono={<Pencil size={22} />} titulo="Editar pase" subtitulo="Corrige los datos del pase si hubo un error al registrar." onClose={() => setEditingVisita(null)} />
         <form id="editar-visita-form" onSubmit={submitEdit}>
-          <div className="form-row">
-            <Input
-              className="form-group-full"
-              label="Nombre completo"
-              type="text"
-              value={editData.nombre_completo}
-              onChange={e => setEditData(prev => ({ ...prev, nombre_completo: e.target.value }))}
-              required
-            />
-            <Input
-              label="Teléfono"
-              type="text"
-              value={editData.telefono}
-              onChange={e => setEditData(prev => ({ ...prev, telefono: e.target.value.replace(/\D/g, '').slice(0, 10) }))}
-            />
-            <Input
-              label="Correo electrónico"
-              type="email"
-              value={editData.correo}
-              onChange={e => setEditData(prev => ({ ...prev, correo: e.target.value }))}
-            />
-            <Input
-              label="Identificación"
-              type="text"
-              value={editData.identificacion}
-              onChange={e => setEditData(prev => ({ ...prev, identificacion: e.target.value }))}
-            />
-            <div className="form-group">
-              <label>Tipo de pase</label>
-              <select
-                value={editData.tipo_pase}
-                onChange={e => {
-                  const next = e.target.value;
-                  setEditData(prev => ({ ...prev, tipo_pase: next, socio_id: next === 'visita' ? prev.socio_id : '' }));
-                  if (next !== 'visita') setEditSocioTerm('');
-                }}
-              >
-                <option value="visita">Visita (con socio)</option>
-                <option value="dia">Pase de un día</option>
-              </select>
-            </div>
-
-            {editData.tipo_pase === 'visita' && (
-              <div className="form-group form-group-full">
-                <Input
-                  label="Socio anfitrión"
-                  type="text"
-                  value={editSocioTerm}
-                  onChange={e => {
-                    setEditSocioTerm(e.target.value);
-                    if (editData.socio_id) setEditData(prev => ({ ...prev, socio_id: '' }));
-                  }}
-                  placeholder="Buscar por nombre, correo o número de socio"
-                />
-                <div className="recepcion-socio-results">
-                  {filteredSociosEdit.length > 0 ? filteredSociosEdit.slice(0, 8).map(socio => {
-                    const isSelected = String(editData.socio_id) === String(socio.socio_id);
-                    const socioNombre = [socio.nombres, socio.apellido_paterno, socio.apellido_materno].filter(Boolean).join(' ');
-                    return (
-                      <button
-                        key={socio.socio_id}
-                        type="button"
-                        className={`recepcion-socio-option${isSelected ? ' selected' : ''}`}
-                        onClick={() => {
-                          setEditData(prev => ({ ...prev, socio_id: socio.socio_id }));
-                          setEditSocioTerm(socioNombre);
-                        }}
-                      >
-                        <div style={{ fontWeight: 700, color: '#0f172a' }}>{socioNombre}</div>
-                        <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
-                          {socio.numero_socio || 'Sin número'} • {socio.email || 'Sin correo'} • {socio.tipo_socio || socio.tipo || 'Socio'}
-                        </div>
-                      </button>
-                    );
-                  }) : (
-                    <div className="recepcion-socio-empty">No hay socios que coincidan.</div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="form-group form-group-full">
-              <label>Observaciones</label>
-              <textarea
-                rows="3"
-                value={editData.observaciones}
-                onChange={e => setEditData(prev => ({ ...prev, observaciones: e.target.value }))}
-              />
-            </div>
-          </div>
+          <Stack gap={16}>
+            {renderTipo(editData, setEditData, setEditSocioTerm)}
+            <Input label="Nombre completo" value={editData.nombre_completo} required
+              onChange={e => setEditData(prev => ({ ...prev, nombre_completo: e.target.value }))} />
+            <Stack direction="row" gap={12} grow minChild={200}>
+              <Input label="Teléfono" value={editData.telefono}
+                onChange={e => setEditData(prev => ({ ...prev, telefono: e.target.value.replace(/\D/g, '').slice(0, 10) }))} />
+              <Input label="Correo electrónico" type="email" value={editData.correo}
+                onChange={e => setEditData(prev => ({ ...prev, correo: e.target.value }))} />
+            </Stack>
+            <Input label="Identificación" value={editData.identificacion}
+              onChange={e => setEditData(prev => ({ ...prev, identificacion: e.target.value }))} />
+            {editData.tipo_pase === 'visita' && renderAnfitrion(editData, setEditData, editSocioTerm, setEditSocioTerm, filteredSociosEdit, false)}
+            <Textarea label="Observaciones" rows={3} value={editData.observaciones}
+              onChange={e => setEditData(prev => ({ ...prev, observaciones: e.target.value }))} />
+          </Stack>
         </form>
       </Modal>
 
-      {/* New Visit Modal */}
       <Modal
         isOpen={showModal}
         onClose={resetModalState}
-        portal={false}
-        maxWidth={760}
-        title="Registrar Nuevo Pase"
-        subtitle="Registra visitas con socio anfitrión o pases de un día sin anfitrión."
+        maxWidth={680}
+        hideHeader
+        title="Registrar pase"
         footer={(
           <>
             <Button variant="secondary" onClick={resetModalState}>Cancelar</Button>
             <Button type="submit" form="nuevo-pase-form" disabled={isSubmitting}>
-              {isSubmitting ? 'Registrando...' : (
-                <><QrCode size={15} /> Registrar y generar QR</>
-              )}
+              {isSubmitting ? 'Registrando...' : <><QrCode size={15} /> Registrar y generar QR</>}
             </Button>
           </>
         )}
       >
+        <CabeceraModal icono={<UserPlus size={22} />} titulo="Registrar pase" subtitulo="Visitas con socio anfitrión o pases de un día sin anfitrión." onClose={resetModalState} />
         <form id="nuevo-pase-form" onSubmit={registrarVisita}>
-          <div className="recepcion-modal-highlight">
-            <div className="form-row">
-              <div className="form-group">
-                <label className="required">Tipo de Pase</label>
-                <select
-                  value={formData.tipo_pase}
-                  onChange={e => {
-                    const next = e.target.value;
-                    setFormData(prev => ({ ...prev, tipo_pase: next, socio_id: next === 'visita' ? prev.socio_id : '' }));
-                    if (next !== 'visita') setSocioSelectorTerm('');
-                  }}
-                >
-                  <option value="visita">Visita (con socio)</option>
-                  <option value="dia">Pase de un día</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Edad</label>
-                <select
-                  value={formData.mayor_16 ? 'si' : 'no'}
-                  onChange={e => {
-                    const isAdult = e.target.value === 'si';
-                    setFormData(prev => ({ ...prev, mayor_16: isAdult, confirmacion_tutor: isAdult ? false : prev.confirmacion_tutor }));
-                  }}
-                >
-                  <option value="si">Mayor de 16 años</option>
-                  <option value="no">Menor de 16 años</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {!formData.mayor_16 && (
-            <div className="form-alert form-alert-warning">
-              <strong>Importante para menores de 16 años:</strong> debe ingresar con tutor y permanecer con él en todo momento.
-              <label className="recepcion-checkbox-row">
-                <input
-                  type="checkbox"
+          <Stack gap={16}>
+            {renderTipo(formData, setFormData, setSocioSelectorTerm)}
+            <SegmentedControl
+              label="Edad"
+              value={formData.mayor_16 ? 'si' : 'no'}
+              onChange={(v) => setFormData(prev => ({ ...prev, mayor_16: v === 'si', confirmacion_tutor: v === 'si' ? false : prev.confirmacion_tutor }))}
+              options={[{ value: 'si', label: 'Mayor de 16 años' }, { value: 'no', label: 'Menor de 16 años' }]}
+            />
+            {!formData.mayor_16 && (
+              <Alert variant="warning">
+                <strong>Menores de 16 años:</strong> deben ingresar con tutor y permanecer con él en todo momento.
+                <Checkbox
+                  label="Confirmo que se respetará esta restricción."
                   checked={formData.confirmacion_tutor}
                   onChange={e => setFormData(prev => ({ ...prev, confirmacion_tutor: e.target.checked }))}
                 />
-                <span>Confirmo que se respetará esta restricción.</span>
-              </label>
-            </div>
-          )}
-
-          <div className="form-row">
-            <Input
-              className="form-group-full"
-              label="Nombre completo"
-              type="text"
-              value={formData.nombre_completo}
-              onChange={e => setFormData(prev => ({ ...prev, nombre_completo: e.target.value }))}
-              required
-            />
-            <Input
-              label="Identificación"
-              type="text"
-              value={formData.identificacion}
-              onChange={e => setFormData(prev => ({ ...prev, identificacion: e.target.value }))}
-              placeholder="INE, pasaporte, licencia, etc."
-            />
-            <Input
-              label="Correo electrónico"
-              type="email"
-              value={formData.correo}
-              onChange={e => setFormData(prev => ({ ...prev, correo: e.target.value }))}
-              placeholder="Opcional"
-            />
-            <Input
-              label="Teléfono"
-              type="text"
-              value={formData.telefono}
-              onChange={e => setFormData(prev => ({ ...prev, telefono: e.target.value.replace(/\D/g, '').slice(0, 10) }))}
-              required
-            />
-
-            {formData.tipo_pase === 'visita' && (
-              <div className="form-group form-group-full">
-                <Input
-                  markRequired
-                  label="Socio asociado"
-                  type="text"
-                  value={socioSelectorTerm}
-                  onChange={e => {
-                    setSocioSelectorTerm(e.target.value);
-                    if (formData.socio_id) setFormData(prev => ({ ...prev, socio_id: '' }));
-                  }}
-                  placeholder="Buscar por nombre, correo o número de socio"
-                />
-                <div className="recepcion-socio-results">
-                  {filteredSocios.length > 0 ? filteredSocios.slice(0, 8).map(socio => {
-                    const isSelected = String(formData.socio_id) === String(socio.socio_id);
-                    const socioNombre = [socio.nombres, socio.apellido_paterno, socio.apellido_materno].filter(Boolean).join(' ').trim();
-                    return (
-                      <button
-                        key={socio.socio_id}
-                        type="button"
-                        className={`recepcion-socio-option${isSelected ? ' selected' : ''}`}
-                        onClick={() => {
-                          setFormData(prev => ({ ...prev, socio_id: socio.socio_id }));
-                          setSocioSelectorTerm(socioNombre);
-                        }}
-                      >
-                        <div style={{ fontWeight: 700, color: '#0f172a' }}>{socioNombre}</div>
-                        <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
-                          {socio.numero_socio || 'Sin número'} • {socio.email || 'Sin correo'} • {socio.tipo_socio || socio.tipo || 'Socio'}
-                        </div>
-                      </button>
-                    );
-                  }) : (
-                    <div className="recepcion-socio-empty">No hay socios que coincidan.</div>
-                  )}
-                </div>
-              </div>
+              </Alert>
             )}
-
-            <div className="form-group form-group-full">
-              <label>Motivo / Observaciones</label>
-              <textarea
-                rows="3"
-                value={formData.observaciones}
-                onChange={e => setFormData(prev => ({ ...prev, observaciones: e.target.value }))}
-                placeholder="Opcional"
-              />
-            </div>
-          </div>
-
-          <div className="form-alert">
-            <strong>Nota:</strong> si es visita debes asociarla a un socio activo; si es pase de un día no requiere anfitrión. Al guardar se genera el QR de acceso.
-          </div>
+            <Input label="Nombre completo" required value={formData.nombre_completo}
+              onChange={e => setFormData(prev => ({ ...prev, nombre_completo: e.target.value }))} />
+            <Stack direction="row" gap={12} grow minChild={200}>
+              <Input label="Identificación" placeholder="INE, pasaporte, licencia, etc." value={formData.identificacion}
+                onChange={e => setFormData(prev => ({ ...prev, identificacion: e.target.value }))} />
+              <Input label="Teléfono" required value={formData.telefono}
+                onChange={e => setFormData(prev => ({ ...prev, telefono: e.target.value.replace(/\D/g, '').slice(0, 10) }))} />
+            </Stack>
+            <Input label="Correo electrónico" type="email" placeholder="Opcional" value={formData.correo}
+              onChange={e => setFormData(prev => ({ ...prev, correo: e.target.value }))} />
+            {formData.tipo_pase === 'visita' && renderAnfitrion(formData, setFormData, socioSelectorTerm, setSocioSelectorTerm, filteredSocios, true)}
+            <Textarea label="Motivo / observaciones" rows={3} placeholder="Opcional" value={formData.observaciones}
+              onChange={e => setFormData(prev => ({ ...prev, observaciones: e.target.value }))} />
+            <Alert variant="info">Al guardar se genera el QR de acceso. Si es visita debes asociarla a un socio activo.</Alert>
+          </Stack>
         </form>
       </Modal>
-    </div>
+    </Stack>
   );
 }
 

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
     --ds-navy: #0f2146;
@@ -67,9 +67,16 @@ html, body {
 }
 
 .ds-brand-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.25rem;
-    color: var(--ds-navy);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    line-height: 0;
+}
+
+.ds-brand-logo img {
+    display: block;
+    height: 2.25rem;
+    width: auto;
 }
 
 .ds-user-actions {
@@ -335,7 +342,7 @@ html, body {
 
 /* --- RESPONSIVE --- */
 @media (max-width: 768px) {
-    .ds-brand-logo { font-size: 1rem; }
+    .ds-brand-logo img { height: 1.75rem; }
     .ds-user-text, .tab-text { display: none; }
     .ds-qr-btn span { display: none; }
     .ds-qr-btn { padding: 0.5rem; border-radius: 12px; }

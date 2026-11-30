@@ -10,8 +10,8 @@ import '../../../css/recepcion.css';  // Asegúrate de que esta ruta sea correct
 import DashboardResumen from './recepcion/DashboardResumen';
 import GestionSocios from './admin/GestionSocios';
 import CentralReservas from './recepcion/CentralReservas';
-import ControlLudoteca from './recepcion/ControlLudoteca';
-import GestionVisitas from './recepcion/GestionVisitas';
+import Ludoteca from './admin/Ludoteca';
+import RecepcionVisitas from './admin/RecepcionVisitas';
 import Sanciones from '../../components/SancionesPanel';
 import { getAuthToken, API_BASE_URL } from '../../services/api';
 
@@ -143,10 +143,10 @@ function DashboardRecepcion() {
         </header>
 
         {activeTab === 'dashboard' && <DashboardResumen onNavigate={setActiveTab} />}
-        {activeTab === 'visitas' && <GestionVisitas />}
+        {activeTab === 'visitas' && <RecepcionVisitas />}
         {activeTab === 'socios' && <GestionSocios />}
         {activeTab === 'reservas' && <CentralReservas />}
-        {activeTab === 'ludoteca' && <ControlLudoteca />}
+        {activeTab === 'ludoteca' && <Ludoteca />}
         {activeTab === 'sanciones' && <Sanciones />}
       </main>
 

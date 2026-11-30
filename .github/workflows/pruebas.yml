@@ -27,6 +27,7 @@ jobs:
       # Valor de prueba: solo firma tokens dentro de los tests. Sin secretos reales ni Neon.
       JWT_SECRET: ci-only-not-secret
       NODE_ENV: test
+      TZ: America/Mexico_City
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -88,7 +88,7 @@ describe('GET /api/acceso/metricas', () => {
         guard(req, res, next);
 
         expect(res.status).toHaveBeenCalledWith(403);
-        expect(res.json).toHaveBeenCalledWith({ error: 'Sin permisos' });
+        expect(res.json).toHaveBeenCalledWith({ error: 'No tienes permisos para esta acción' });
         expect(next).not.toHaveBeenCalled();
       });
     });

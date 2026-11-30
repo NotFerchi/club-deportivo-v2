@@ -89,15 +89,23 @@ describe('POST /api/sesiones/:sesion_id/asistencia-qr', () => {
     });
   });
 
-  // ── 2. Socio no inscrito → 403 ──────────────────────────────────────────────
+  // ── 2. Socio no inscrito → se auto-inscribe (desde 704aa96) ────────────────
   describe('Socio no inscrito en la sesión', () => {
-    it('responde 403 con mensaje descriptivo', async () => {
+    const insertoReservacion = (client) =>
+      client.query.mock.calls.some(([sql]) => /INSERT INTO reservaciones/.test(sql));
+
+    it('lo inscribe y registra la asistencia con 201 cuando hay cupo', async () => {
       validarQrFirmado.mockReturnValue({ type: 'socio', socio_id: 5 });
 
       const client = makeMockClient(
         undefined, // BEGIN
-        { rows: [] }, // inscripciones_clases → vacío
-        undefined // ROLLBACK (se llama en catch)
+        { rows: [] }, // reservaciones → no inscrito
+        { rows: [{ cupo_maximo: 10, inscritos: '3', hora_inicio: '08:00', hora_fin: '09:00' }] }, // sesión
+        { rows: [] }, // INSERT reservaciones
+        { rows: [] }, // asistencia duplicado → vacío
+        { rows: [{ asistencia_id: 43 }] }, // INSERT asistencia
+        { rows: [{ nombre: 'Ana García López' }] }, // SELECT nombre socio
+        undefined // COMMIT
       );
       pool.connect = jest.fn().mockResolvedValue(client);
 
@@ -106,10 +114,31 @@ describe('POST /api/sesiones/:sesion_id/asistencia-qr', () => {
 
       await asistenciaQrController.registrarAsistenciaQr(req, res);
 
-      expect(res.status).toHaveBeenCalledWith(403);
-      expect(res.json).toHaveBeenCalledWith(
-        expect.objectContaining({ error: 'El socio no está inscrito en esta sesión' })
+      expect(res.status).toHaveBeenCalledWith(201);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ asistencia_id: 43, tipo_participante: 'socio' }));
+      expect(insertoReservacion(client)).toBe(true);
+      expect(client.release).toHaveBeenCalled();
+    });
+
+    it('responde 400 y no lo inscribe cuando la clase está llena', async () => {
+      validarQrFirmado.mockReturnValue({ type: 'socio', socio_id: 5 });
+
+      const client = makeMockClient(
+        undefined, // BEGIN
+        { rows: [] }, // reservaciones → no inscrito
+        { rows: [{ cupo_maximo: 10, inscritos: '10', hora_inicio: '08:00', hora_fin: '09:00' }] }, // sesión llena
+        undefined // ROLLBACK
       );
+      pool.connect = jest.fn().mockResolvedValue(client);
+
+      const req = mockReq(1, { codigo_qr: 'valid_qr_string' });
+      const res = mockRes();
+
+      await asistenciaQrController.registrarAsistenciaQr(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({ error: 'La clase está llena, no se puede inscribir' });
+      expect(insertoReservacion(client)).toBe(false);
       expect(client.release).toHaveBeenCalled();
     });
   });

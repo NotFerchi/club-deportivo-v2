@@ -71,13 +71,26 @@ npm run dev
 ```
 El frontend corre en `http://localhost:3001` y espera al backend en `http://localhost:3000`.
 
-### 5. Pruebas del frontend
-Las pruebas de los componentes del kit UI (`frontend/src/components/ui/__tests__`) usan Vitest y Testing Library en un DOM simulado (jsdom). No llaman a la API, así que no necesitan el backend ni el `.env`.
+### 5. Pruebas y CI
+Ninguna suite necesita base de datos: las consultas a PostgreSQL están simuladas con mocks.
+
+**Backend (Jest)**: pruebas de servicios, rutas y caracterización con snapshots en `backend/src/tests`. Solo requieren un `JWT_SECRET` cualquiera (el middleware de auth lo exige al cargar).
+```bash
+cd backend
+JWT_SECRET=local-test npm test          # bash / Git Bash
+$env:JWT_SECRET="local-test"; npm test  # PowerShell
+```
+
+**Frontend (Vitest)**: pruebas de los componentes del kit UI (`frontend/src/components/ui/__tests__`) con Testing Library en un DOM simulado (jsdom). No llaman a la API.
 ```bash
 cd frontend
 npm test            # corre todas las pruebas una vez
 npm run test:watch  # modo vigilancia: vuelve a correr al guardar
 ```
+
+**Pipeline** (`.github/workflows/pruebas.yml`): en cada PR a `develop` y en cada push a `develop` corren en paralelo dos jobs en Ubuntu con Node 24, `backend` (`npm ci` + Jest) y `frontend` (`npm ci` + Vitest). Usan un `JWT_SECRET` de prueba, sin secretos reales ni conexión a Neon. Los dos son status checks obligatorios: un PR no se puede mergear a `develop` si alguno falla.
+
+Si un cambio altera a propósito un snapshot de caracterización, revisa el diff del `.snap` antes de actualizarlo con `npx jest -u <archivo>`; nunca lo regeneres a ciegas.
 
 ### Reglas del proyecto
 * Ninguna credencial va en el código fuente: todo se lee con `process.env.*`.

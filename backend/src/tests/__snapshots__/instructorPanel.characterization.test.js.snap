@@ -189,7 +189,7 @@ exports[`POST /asistencia inserta, actualiza existente, log fallido no afecta 1`
       "REGISTRAR_ASISTENCIA",
       "asistencia",
       "Sesión: 4, Socio: 10, Presente: true",
-      "::ffff:127.0.0.1",
+      "127.0.0.1",
     ],
   ],
   [
@@ -217,7 +217,7 @@ exports[`POST /asistencia inserta, actualiza existente, log fallido no afecta 1`
       "REGISTRAR_ASISTENCIA",
       "asistencia",
       "Sesión: 4, Socio: 10, Presente: false",
-      "::ffff:127.0.0.1",
+      "127.0.0.1",
     ],
   ],
 ]

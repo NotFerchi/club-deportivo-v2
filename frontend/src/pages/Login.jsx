@@ -89,6 +89,7 @@ function Login() {
       imageMobile={fondoMovil}
       logo={brand.logos.principalA.logotipo.blanco}
       logoAlt={brand.nombre}
+      logoHref="/"
       title="Todo tu club, en un solo panel."
       subtitle="Reservas, clases, torneos y socios en un mismo lugar."
       mobileTitle="Entrena. Reserva. Compite."

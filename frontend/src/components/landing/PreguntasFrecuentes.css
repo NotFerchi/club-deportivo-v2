@@ -1,0 +1,42 @@
+/* PreguntasFrecuentes — sección 7 (fondo claro). Solo tokens */
+
+.faq {
+    /* Sin fondo propio: va sobre el lienzo continuo (fondo/RecorridoContinuo) */
+    color: var(--recorrido-color-texto);
+}
+
+.faq__marco {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: var(--space-48);
+    width: min(1200px, 100%);
+    margin: 0 auto;
+    padding: calc(var(--space-80) * 1.5) var(--space-24);
+}
+
+.faq__encabezado {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+}
+
+.faq__kicker {
+    color: var(--recorrido-color-acento);
+    font: var(--font-overline);
+    letter-spacing: var(--tracking-overline);
+    text-transform: uppercase;
+}
+
+.faq__titular {
+    font: var(--font-titulo-hero-landing);
+    letter-spacing: var(--tracking-display-landing);
+}
+
+@media (max-width: 768px) {
+    .faq__marco {
+        grid-template-columns: 1fr;
+        gap: var(--space-32);
+        padding: var(--space-80) var(--space-16);
+    }
+}

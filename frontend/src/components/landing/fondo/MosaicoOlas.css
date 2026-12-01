@@ -1,0 +1,15 @@
+/* MosaicoOlas — contenedor del canvas WebGL */
+
+.mosaico-olas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.mosaico-olas__lienzo {
+    display: block;
+    width: 100%;
+    height: 100%;
+}

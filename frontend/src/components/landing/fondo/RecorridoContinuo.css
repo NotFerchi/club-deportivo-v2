@@ -1,0 +1,147 @@
+/* RecorridoContinuo — fondo único de la pantalla 2 en adelante. Solo tokens de src/styles/tokens.css
+   --recorrido-fondo, --recorrido-texto y --recorrido-hielo (porcentajes) los escribe
+   RecorridoContinuo.jsx según el scroll; --recorrido-visible, en cada sección. */
+
+/* Sube sobre el hero fijo como cortina. `overflow: clip` recorta el lienzo al final del recorrido
+   sin crear contenedor de scroll (position: sticky sigue funcionando adentro). */
+.recorrido {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    overflow: clip;
+
+    /* Colores que leen las secciones: navy sobre claro → blanco sobre navy */
+    --recorrido-color-texto: color-mix(in oklab, var(--navy-900), var(--on-photo-text) var(--recorrido-texto, 0%));
+    --recorrido-color-texto-suave: color-mix(in oklab, var(--slate-600), var(--on-photo-text-soft) var(--recorrido-texto, 0%));
+    --recorrido-color-acento: color-mix(in oklab, var(--sky-700), var(--color-sky) var(--recorrido-texto, 0%));
+}
+
+/* Lienzo pegado a la ventana, detrás de las secciones (transparentes). Ocupa 100vh y lo devuelve
+   con el margen negativo: no empuja a la primera sección. */
+.recorrido__lienzo {
+    position: sticky;
+    top: 0;
+    z-index: -1;
+    height: 100vh;
+    margin-bottom: -100vh;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--base-neutral), var(--navy-900) var(--recorrido-fondo, 0%)) 0%,
+        color-mix(in oklab, var(--base-neutral), var(--navy-900) var(--recorrido-fondo, 0%)) 40%,
+        color-mix(
+                in oklab,
+                color-mix(in oklab, var(--base-neutral), var(--ice-300) var(--recorrido-hielo, 20%)),
+                var(--navy-950) var(--recorrido-fondo, 0%)
+            )
+            100%
+    );
+}
+
+@supports (height: 100svh) {
+    .recorrido__lienzo {
+        height: 100svh;
+        margin-bottom: -100svh;
+    }
+}
+
+.recorrido__mosaico {
+    position: absolute;
+    inset: 0;
+}
+
+/* Final del recorrido: se funde con el navy del footer, sin borde (encima del lienzo, debajo de
+   las secciones) */
+.recorrido::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    height: 40vh;
+    background: linear-gradient(180deg, transparent 0%, var(--navy-950) 100%);
+    content: '';
+    pointer-events: none;
+}
+
+/* Contenido de cada sección: en un cambio de tono aparece cuando el fondo ya cambió */
+.recorrido > .landing-seccion > * {
+    opacity: var(--recorrido-visible, 1);
+}
+
+/* ── Objetos conectores entre secciones ─────────────────────────── */
+.recorrido__conector {
+    position: relative;
+    z-index: 2;
+    height: 0;
+    pointer-events: none;
+}
+
+.recorrido__conector img {
+    position: absolute;
+    top: calc(clamp(72px, 9vw, 150px) * -0.5);
+    width: clamp(72px, 9vw, 150px);
+    height: auto;
+    animation: recorrido-flotar 8s ease-in-out infinite;
+}
+
+.recorrido__conector--izquierda img {
+    left: calc(clamp(72px, 9vw, 150px) * -0.2);
+}
+
+.recorrido__conector--derecha img {
+    right: calc(clamp(72px, 9vw, 150px) * -0.2);
+}
+
+.recorrido__conector--raqueta img {
+    rotate: -24deg;
+}
+
+.recorrido__conector--gallito img {
+    rotate: 16deg;
+}
+
+@keyframes recorrido-flotar {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -10px;
+    }
+}
+
+/* Paralaje: el objeto cruza su tramo un poco más lento que el scroll (scroll-driven animations;
+   sin soporte, solo flota) */
+@supports (animation-timeline: view()) {
+    .recorrido__conector img {
+        animation:
+            recorrido-flotar 8s ease-in-out infinite,
+            recorrido-paralaje linear both;
+        animation-timeline: auto, view();
+    }
+}
+
+@keyframes recorrido-paralaje {
+    from {
+        transform: translateY(16vh) scale(0.9);
+    }
+
+    to {
+        transform: translateY(-16vh) scale(1.05);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recorrido__conector img {
+        animation: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .recorrido__conector img {
+        width: 72px;
+        top: -36px;
+    }
+}

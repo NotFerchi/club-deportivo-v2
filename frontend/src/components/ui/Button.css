@@ -57,6 +57,33 @@
     background: var(--color-sky);
 }
 
+/* sky — celeste sólido (llamada principal sobre fondos oscuros): texto navy (≈9.6:1) */
+.ui-button--sky {
+    background: var(--color-sky);
+    color: var(--color-brand-navy);
+}
+
+.ui-button--sky:hover:not(:disabled) {
+    background: var(--color-ice);
+}
+
+/* glass — vidrio con borde, para fondos oscuros (navy, fotos, degradados): texto blanco */
+.ui-button--glass {
+    background: var(--glass-navy-bg);
+    color: var(--color-text-inverse);
+    border: var(--glass-dark-border);
+    backdrop-filter: var(--glass-dark-blur);
+    -webkit-backdrop-filter: var(--glass-dark-blur);
+}
+
+.ui-button--glass:hover:not(:disabled) {
+    background: var(--on-photo-fill-strong);
+}
+
+.ui-button--glass:focus-visible {
+    outline-color: var(--color-sky);
+}
+
 /* error */
 .ui-button--error {
     background: var(--color-feedback-danger-action);

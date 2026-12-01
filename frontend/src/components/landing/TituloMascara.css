@@ -1,0 +1,31 @@
+/* TituloMascara — renglones con máscara. --i (índice de línea) escalona el retraso */
+
+.titulo-mascara {
+    margin: 0;
+}
+
+.titulo-mascara__linea {
+    display: block;
+    overflow: hidden;
+    /* deja aire para descendentes (g, p, y) dentro de la máscara */
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+}
+
+.titulo-mascara__texto {
+    display: inline-block;
+    transform: translateY(105%);
+    transition: transform 0.9s var(--ease-out-landing);
+    transition-delay: calc(var(--i, 0) * 110ms);
+}
+
+.titulo-mascara--visible .titulo-mascara__texto {
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .titulo-mascara__texto {
+        transform: none;
+        transition: none;
+    }
+}

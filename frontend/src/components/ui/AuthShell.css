@@ -59,6 +59,22 @@
     height: 56px;
 }
 
+/* Con logoHref el enlace es el hijo flex: hereda la alineación del logo */
+.ui-auth__logo-link {
+    display: flex;
+    align-self: center;
+    border-radius: var(--ui-radius-md);
+}
+
+.ui-auth__logo-link .ui-auth__logo {
+    align-self: auto;
+}
+
+.ui-auth__logo-link:focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 4px;
+}
+
 .ui-auth__hero {
     display: flex;
     flex-direction: column;
@@ -145,6 +161,10 @@
     .ui-auth__logo {
         align-self: flex-start;
         height: 64px;
+    }
+
+    .ui-auth__logo-link {
+        align-self: flex-start;
     }
 
     .ui-auth__title {

@@ -19,6 +19,7 @@ import atletaLogotipoAzul from '../assets/brand/athlety-grafica-atleta-logotipo-
 import atletaLogotipoBlanco from '../assets/brand/athlety-grafica-atleta-logotipo-blanco-v2.svg';
 import atletaSimboloAzul from '../assets/brand/athlety-grafica-atleta-simbolo-azul-v2.svg';
 import atletaSimboloBlanco from '../assets/brand/athlety-grafica-atleta-simbolo-blanco-v2.svg';
+import wordmarkBlanco from '../assets/brand/athlety-wordmark-blanco.svg';
 
 export const brand = {
   /** Nombre de la marca / producto. */
@@ -35,6 +36,8 @@ export const brand = {
       logotipo: { azul: atletaLogotipoAzul, blanco: atletaLogotipoBlanco },
       simbolo: { azul: atletaSimboloAzul, blanco: atletaSimboloBlanco },
     },
+    /** Solo el nombre "athlety" (Space Grotesk 500 trazado), recortado del logotipo principal. */
+    wordmark: { blanco: wordmarkBlanco },
   },
 
   /**

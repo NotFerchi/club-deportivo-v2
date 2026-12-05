@@ -1,0 +1,699 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PATCH /api/encuentros/:id/cancha asigna (recortada) y 404 1`] = `
+[
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET cancha_asignada = $1 WHERE encuentro_id = $2 RETURNING encuentro_id, cancha_asignada",
+    [
+      "C2",
+      100,
+    ],
+  ],
+  [
+    "client",
+    "COMMIT",
+    [],
+  ],
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET cancha_asignada = $1 WHERE encuentro_id = $2 RETURNING encuentro_id, cancha_asignada",
+    [
+      "7",
+      100,
+    ],
+  ],
+  [
+    "client",
+    "COMMIT",
+    [],
+  ],
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "ROLLBACK",
+    [],
+  ],
+]
+`;
+
+exports[`PATCH /api/encuentros/:id/resultado 404 / finalizado / no programado / sin participantes → ROLLBACK 1`] = `
+[
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "ROLLBACK",
+    [],
+  ],
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "ROLLBACK",
+    [],
+  ],
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "ROLLBACK",
+    [],
+  ],
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "ROLLBACK",
+    [],
+  ],
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "ROLLBACK",
+    [],
+  ],
+]
+`;
+
+exports[`PATCH /api/encuentros/:id/resultado edición con cambio de ganador → reemplaza al ganador anterior en el slot de la regla (B-05) 1`] = `
+{
+  "encuentro": {
+    "cancha_asignada": null,
+    "encuentro_id": 100,
+    "estado": "finalizado",
+    "ganador_id": 12,
+    "marcador_1": 1,
+    "marcador_2": 4,
+    "ronda": 1,
+  },
+  "ganador_id": 12,
+  "message": "Resultado actualizado correctamente",
+  "ok": true,
+  "siguiente_encuentro": {
+    "campo": "participante_1_id",
+    "encuentro_id": 201,
+    "ganador": 12,
+    "ronda": 2,
+  },
+}
+`;
+
+exports[`PATCH /api/encuentros/:id/resultado edición con cambio de ganador → reemplaza al ganador anterior en el slot de la regla (B-05) 2`] = `
+[
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) FILTER (WHERE encuentro_id < $3)::int AS posicion, COUNT(*)::int AS total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2",
+    [
+      4,
+      1,
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, ronda, estado, participante_1_id, participante_2_id FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2 ORDER BY encuentro_id OFFSET $3 LIMIT 1 FOR UPDATE",
+    [
+      4,
+      2,
+      0,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET marcador_1 = $1, marcador_2 = $2, ganador_id = $3, estado = 'finalizado', cancha_asignada = COALESCE($5, cancha_asignada) WHERE encuentro_id = $4 RETURNING encuentro_id, ronda, marcador_1, marcador_2, ganador_id, estado, cancha_asignada",
+    [
+      1,
+      4,
+      12,
+      100,
+      null,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET participante_1_id = $1 WHERE encuentro_id = $2 RETURNING encuentro_id, ronda, participante_1_id, participante_2_id",
+    [
+      12,
+      201,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) as total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2 AND estado != 'finalizado'",
+    [
+      4,
+      1,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET estado = 'programado' WHERE torneo_id = $1 AND ronda = $2 AND estado = 'pendiente'",
+    [
+      4,
+      2,
+    ],
+  ],
+  [
+    "client",
+    "COMMIT",
+    [],
+  ],
+]
+`;
+
+exports[`PATCH /api/encuentros/:id/resultado edición con el mismo ganador → no toca el destino; allowEdit en pendiente → 409 (B-11) 1`] = `
+[
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) FILTER (WHERE encuentro_id < $3)::int AS posicion, COUNT(*)::int AS total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2",
+    [
+      4,
+      1,
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, ronda, estado, participante_1_id, participante_2_id FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2 ORDER BY encuentro_id OFFSET $3 LIMIT 1 FOR UPDATE",
+    [
+      4,
+      2,
+      0,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET marcador_1 = $1, marcador_2 = $2, ganador_id = $3, estado = 'finalizado', cancha_asignada = COALESCE($5, cancha_asignada) WHERE encuentro_id = $4 RETURNING encuentro_id, ronda, marcador_1, marcador_2, ganador_id, estado, cancha_asignada",
+    [
+      5,
+      4,
+      11,
+      100,
+      null,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) as total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2 AND estado != 'finalizado'",
+    [
+      4,
+      1,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET estado = 'programado' WHERE torneo_id = $1 AND ronda = $2 AND estado = 'pendiente'",
+    [
+      4,
+      2,
+    ],
+  ],
+  [
+    "client",
+    "COMMIT",
+    [],
+  ],
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "ROLLBACK",
+    [],
+  ],
+]
+`;
+
+exports[`PATCH /api/encuentros/:id/resultado error de BD → ROLLBACK + 500; conexión → errorHandler 1`] = `
+[
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) FILTER (WHERE encuentro_id < $3)::int AS posicion, COUNT(*)::int AS total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2",
+    [
+      4,
+      1,
+      100,
+    ],
+  ],
+  [
+    "client",
+    "ROLLBACK",
+    [],
+  ],
+]
+`;
+
+exports[`PATCH /api/encuentros/:id/resultado registro nuevo en la final (única de su ronda) → sin destino 1`] = `
+[
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) FILTER (WHERE encuentro_id < $3)::int AS posicion, COUNT(*)::int AS total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2",
+    [
+      4,
+      1,
+      100,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET marcador_1 = $1, marcador_2 = $2, ganador_id = $3, estado = 'finalizado', cancha_asignada = COALESCE($5, cancha_asignada) WHERE encuentro_id = $4 RETURNING encuentro_id, ronda, marcador_1, marcador_2, ganador_id, estado, cancha_asignada",
+    [
+      1,
+      0,
+      11,
+      100,
+      null,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) as total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2 AND estado != 'finalizado'",
+    [
+      4,
+      1,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET estado = 'programado' WHERE torneo_id = $1 AND ronda = $2 AND estado = 'pendiente'",
+    [
+      4,
+      2,
+    ],
+  ],
+  [
+    "client",
+    "COMMIT",
+    [],
+  ],
+]
+`;
+
+exports[`PATCH /api/encuentros/:id/resultado registro nuevo: posición 0 → participante_1_id del destino ⌊0/2⌋ y activa la siguiente ronda (B-16) 1`] = `
+{
+  "encuentro": {
+    "cancha_asignada": "C1",
+    "encuentro_id": 100,
+    "estado": "finalizado",
+    "ganador_id": 11,
+    "marcador_1": 3,
+    "marcador_2": 1,
+    "ronda": 1,
+  },
+  "ganador_id": 11,
+  "message": "Resultado registrado correctamente",
+  "ok": true,
+  "siguiente_encuentro": {
+    "campo": "participante_1_id",
+    "encuentro_id": 201,
+    "ganador": 11,
+    "ronda": 2,
+  },
+}
+`;
+
+exports[`PATCH /api/encuentros/:id/resultado registro nuevo: posición 0 → participante_1_id del destino ⌊0/2⌋ y activa la siguiente ronda (B-16) 2`] = `
+[
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) FILTER (WHERE encuentro_id < $3)::int AS posicion, COUNT(*)::int AS total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2",
+    [
+      4,
+      1,
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, ronda, estado, participante_1_id, participante_2_id FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2 ORDER BY encuentro_id OFFSET $3 LIMIT 1 FOR UPDATE",
+    [
+      4,
+      2,
+      0,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET marcador_1 = $1, marcador_2 = $2, ganador_id = $3, estado = 'finalizado', cancha_asignada = COALESCE($5, cancha_asignada) WHERE encuentro_id = $4 RETURNING encuentro_id, ronda, marcador_1, marcador_2, ganador_id, estado, cancha_asignada",
+    [
+      3,
+      1,
+      11,
+      100,
+      "C1",
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET participante_1_id = $1 WHERE encuentro_id = $2 RETURNING encuentro_id, ronda, participante_1_id, participante_2_id",
+    [
+      11,
+      201,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) as total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2 AND estado != 'finalizado'",
+    [
+      4,
+      1,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET estado = 'programado' WHERE torneo_id = $1 AND ronda = $2 AND estado = 'pendiente'",
+    [
+      4,
+      2,
+    ],
+  ],
+  [
+    "client",
+    "COMMIT",
+    [],
+  ],
+]
+`;
+
+exports[`PATCH /api/encuentros/:id/resultado registro nuevo: posición 1 → participante_2_id aunque el p1 del destino esté vacío; ronda con pendientes; cancha vacía → null (B-16) 1`] = `
+{
+  "encuentro": {
+    "cancha_asignada": null,
+    "encuentro_id": 100,
+    "estado": "finalizado",
+    "ganador_id": 12,
+    "marcador_1": 0,
+    "marcador_2": 2,
+    "ronda": 1,
+  },
+  "ganador_id": 12,
+  "message": "Resultado registrado correctamente",
+  "ok": true,
+  "siguiente_encuentro": {
+    "campo": "participante_2_id",
+    "encuentro_id": 201,
+    "ganador": 12,
+    "ronda": 2,
+  },
+}
+`;
+
+exports[`PATCH /api/encuentros/:id/resultado registro nuevo: posición 1 → participante_2_id aunque el p1 del destino esté vacío; ronda con pendientes; cancha vacía → null (B-16) 2`] = `
+[
+  [
+    "client",
+    "BEGIN",
+    [],
+  ],
+  [
+    "client",
+    "SELECT t.estado FROM encuentros_torneo e JOIN torneos t ON t.torneo_id = e.torneo_id WHERE e.encuentro_id = $1 AND t.activo FOR SHARE OF t",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, torneo_id, ronda, estado, participante_1_id, participante_2_id, ganador_id, arbitro_id FROM encuentros_torneo WHERE encuentro_id = $1 FOR UPDATE",
+    [
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) FILTER (WHERE encuentro_id < $3)::int AS posicion, COUNT(*)::int AS total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2",
+    [
+      4,
+      1,
+      100,
+    ],
+  ],
+  [
+    "client",
+    "SELECT encuentro_id, ronda, estado, participante_1_id, participante_2_id FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2 ORDER BY encuentro_id OFFSET $3 LIMIT 1 FOR UPDATE",
+    [
+      4,
+      2,
+      0,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET marcador_1 = $1, marcador_2 = $2, ganador_id = $3, estado = 'finalizado', cancha_asignada = COALESCE($5, cancha_asignada) WHERE encuentro_id = $4 RETURNING encuentro_id, ronda, marcador_1, marcador_2, ganador_id, estado, cancha_asignada",
+    [
+      0,
+      2,
+      12,
+      100,
+      null,
+    ],
+  ],
+  [
+    "client",
+    "UPDATE encuentros_torneo SET participante_2_id = $1 WHERE encuentro_id = $2 RETURNING encuentro_id, ronda, participante_1_id, participante_2_id",
+    [
+      12,
+      201,
+    ],
+  ],
+  [
+    "client",
+    "SELECT COUNT(*) as total FROM encuentros_torneo WHERE torneo_id = $1 AND ronda = $2 AND estado != 'finalizado'",
+    [
+      4,
+      1,
+    ],
+  ],
+  [
+    "client",
+    "COMMIT",
+    [],
+  ],
+]
+`;

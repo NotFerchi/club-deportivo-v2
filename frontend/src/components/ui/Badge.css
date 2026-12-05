@@ -1,0 +1,69 @@
+/* Badge — solo tokens semánticos (src/styles/tokens.css) */
+
+.ui-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-2) var(--space-10);
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-full);
+    font: var(--font-caption);
+    white-space: nowrap;
+}
+
+.ui-badge--neutral {
+    background: var(--color-bg-subtle);
+    border-color: var(--color-border-default);
+    color: var(--color-text-secondary);
+}
+
+.ui-badge--success {
+    background: var(--color-feedback-success-bg);
+    border-color: var(--color-feedback-success-border);
+    color: var(--color-feedback-success-text);
+}
+
+.ui-badge--warning {
+    background: var(--color-feedback-warning-bg);
+    border-color: var(--color-feedback-warning-border);
+    color: var(--color-feedback-warning-text);
+}
+
+.ui-badge--danger {
+    background: var(--color-feedback-danger-bg);
+    border-color: var(--color-feedback-danger-border);
+    color: var(--color-feedback-danger-text);
+}
+
+.ui-badge--ice {
+    background: var(--color-ice);
+    border-color: var(--color-ice);
+    color: var(--color-brand-navy);
+}
+
+.ui-badge--info {
+    background: var(--color-feedback-info-bg);
+    border-color: var(--color-feedback-info-border);
+    color: var(--color-feedback-info-text);
+}
+
+/* Sky claro con texto navy (9.5:1). Nunca texto blanco encima. */
+.ui-badge--sky {
+    background: var(--color-sky);
+    border-color: var(--color-sky);
+    color: var(--color-brand-navy);
+}
+
+/* Vidrio blanco: para pastillas sobre fondos claros o con color */
+.ui-badge--glass {
+    background: var(--glass-bg);
+    border-color: var(--color-border-default);
+    color: var(--color-text-primary);
+    backdrop-filter: var(--glass-soft-blur);
+}
+
+/* Gris del fondo de la app (#F2F3F5) con texto secundario */
+.ui-badge--muted {
+    background: var(--color-bg-app);
+    border-color: var(--color-bg-app);
+    color: var(--color-text-secondary);
+}

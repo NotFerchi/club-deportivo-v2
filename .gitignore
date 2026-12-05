@@ -1,0 +1,55 @@
+# ===========================
+# SECRETOS - NUNCA SUBIR
+# ===========================
+.env
+.env.local
+.env.production
+
+# ===========================
+# DEPENDENCIAS
+# ===========================
+node_modules/
+backend/node_modules/
+
+# ===========================
+# LOGS
+# ===========================
+*.log
+npm-debug.log*
+nodemon-debug.log*
+
+# ===========================
+# SISTEMA OPERATIVO
+# ===========================
+.DS_Store          # Mac
+Thumbs.db          # Windows
+desktop.ini        # Windows
+
+# ===========================
+# EDITORES DE CODIGO
+# ===========================
+.vscode/
+.idea/
+*.suo
+*.swp
+
+# ===========================
+# CLAUDE CODE
+# ===========================
+.claude/
+.claude/skills/
+
+# ===========================
+# BUILD / TEMPORALES
+# ===========================
+dist/
+build/
+tmp/
+# ===========================
+# LANDING: FUENTES PESADAS Y DE TERCEROS
+# ===========================
+# Modelos 3D originales (sin optimizar o con licencia que no permite redistribuirlos)
+frontend/modelos-fuente/
+# Referencias visuales de terceros (solo el boceto propio va en git)
+docs/landing/referencias/*
+!docs/landing/referencias/boceto-3-pantallas.png

@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --rs-navy: #0f2146;
+    --rs-cyan: #06b6d4;
+    --rs-bg: #f8faff;
+    --rs-white: #ffffff;
+    --rs-text: #1e293b;
+    --rs-text-light: #64748b;
+    --rs-border: #eef2f6;
+    --rs-success: #22c55e;
+    --rs-danger: #ef4444;
+    --rs-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* --- RESET & SCROLL FIX --- */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--rs-bg);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--rs-text);
+    overflow-y: auto !important; /* Aseguramos scroll */
+}
+
+/* --- MODAL: clases globales que aún usan components/shared/Modal.jsx y admin --- */
+
+.modal-header {
+    margin-bottom: 1.5rem;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.modal-header h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    color: var(--ds-navy);
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.modal-body {
+    color: var(--ds-text);
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1;
+    min-height: 0;
+}
+
+.modal-body p {
+    margin: 0.8rem 0;
+    border-bottom: 1px solid #f8fafc;
+    padding-bottom: 0.5rem;
+}
+
+.modal-body strong {
+    color: var(--ds-navy);
+    font-weight: 700;
+}
+
+/* --- FOOTER Y BOTONES --- */
+.modal-footer {
+    display: flex;
+    flex-direction: column; /* Mobile-first: uno sobre otro */
+    gap: 0.75rem;
+    flex-shrink: 0;
+    padding-top: 0.5rem;
+}
+
+/* --- MEDIA QUERY PARA PC (DESKTOP) --- */
+@media (min-width: 768px) {
+
+.modal-footer {
+        flex-direction: row; /* En PC uno al lado del otro */
+    }
+    
+}
+
+/* --- COMPORTAMIENTO MOBILE-FIRST (ABAJO) --- */
+@media (max-width: 768px) {
+    .ds-brand-logo img { height: 1.75rem; }
+    .ds-user-text, .tab-text { display: none; }
+    
+    .ds-nav-tabs { position: fixed; bottom: 0; left: 0; width: 100%; border-top: 1px solid var(--ds-border); z-index: 1000; padding: 0.75rem 0; }
+    .ds-tabs-container { max-width: 100%; }
+    
+    .ds-body { padding-bottom: 5rem; }
+}

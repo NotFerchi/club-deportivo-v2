@@ -1,0 +1,297 @@
+/* TelefonoCilindro — pantalla 3, fondo claro. Solo tokens de src/styles/tokens.css */
+
+.cilindro {
+    /* Sin fondo propio: va sobre el lienzo continuo (fondo/RecorridoContinuo) */
+    color: var(--recorrido-color-texto);
+}
+
+/* ── Escritorio: escena fijada, un tramo de 100vh por paso ──────── */
+.cilindro__pista {
+    position: relative;
+    height: calc(var(--tramos, 10) * 100vh);
+}
+
+.cilindro__escena {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+}
+
+.cilindro__lienzo {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s var(--ease-out-landing);
+}
+
+.cilindro__escena--lista .cilindro__lienzo {
+    opacity: 1;
+}
+
+/* Color de cada área: punto, indicador y resplandor (originales) y la palabra clave (texto) */
+.area--reservas {
+    --area-degradado: var(--gradient-reservas);
+    --area-texto: var(--gradient-texto-reservas);
+    --area-desde: var(--area-reservas-desde);
+    --area-hasta: var(--area-reservas-hasta);
+}
+
+.area--clases {
+    --area-degradado: var(--gradient-clases);
+    --area-texto: var(--gradient-texto-clases);
+    --area-desde: var(--area-clases-desde);
+    --area-hasta: var(--area-clases-hasta);
+}
+
+.area--torneos {
+    --area-degradado: var(--gradient-torneos);
+    --area-texto: var(--gradient-texto-torneos);
+    --area-desde: var(--area-torneos-desde);
+    --area-hasta: var(--area-torneos-hasta);
+}
+
+.area--accesos {
+    --area-degradado: var(--gradient-accesos);
+    --area-texto: var(--gradient-texto-accesos);
+    --area-desde: var(--area-accesos-desde);
+    --area-hasta: var(--area-accesos-hasta);
+}
+
+.area--ludoteca {
+    --area-degradado: var(--gradient-ludoteca);
+    --area-texto: var(--gradient-texto-ludoteca);
+    --area-desde: var(--area-ludoteca-desde);
+    --area-hasta: var(--area-ludoteca-hasta);
+}
+
+/* ── Acto 2: un paso por beneficio ──────────────────────────────── */
+.cilindro__paso {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+}
+
+.cilindro__etiqueta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin: 0;
+    color: var(--recorrido-color-texto-suave);
+    font: var(--font-paso-etiqueta-landing);
+    letter-spacing: var(--tracking-paso-etiqueta-landing);
+    text-transform: uppercase;
+}
+
+.cilindro__punto {
+    flex: none;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--ui-radius-pill);
+    background: var(--area-degradado);
+}
+
+.cilindro__titulo {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--recorrido-color-texto);
+    font: var(--font-paso-titulo-landing);
+    letter-spacing: var(--tracking-palabra-landing);
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+/* Palabra clave en el degradado de su área */
+.cilindro__clave {
+    background: var(--area-texto);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.cilindro__apoyo {
+    max-width: 34ch;
+    margin: 0;
+    color: var(--recorrido-color-texto-suave);
+    font: var(--font-paso-apoyo-landing);
+}
+
+.cilindro__progreso {
+    display: flex;
+    gap: var(--space-6);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cilindro__segmento {
+    width: var(--space-32);
+    height: var(--space-4);
+    border-radius: var(--ui-radius-pill);
+    background: var(--slate-300);
+}
+
+.cilindro__segmento--actual {
+    background: var(--area-degradado);
+}
+
+/* Escritorio: el paso flota a un lado del teléfono (~40 % del ancho), centrado en vertical; el
+   título se arma (TituloScramble) y el resto aparece con un fundido */
+.cilindro__paso--flotante {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 40vw;
+    opacity: 0;
+    translate: 0 calc(-50% + var(--space-12));
+    transition:
+        opacity 0.6s var(--ease-out-landing),
+        translate 0.6s var(--ease-out-landing);
+    pointer-events: none;
+}
+
+.cilindro__paso--flotante.cilindro__paso--activo {
+    opacity: 1;
+    translate: 0 -50%;
+}
+
+.cilindro__paso--flotante .cilindro__etiqueta,
+.cilindro__paso--flotante .cilindro__apoyo,
+.cilindro__paso--flotante .cilindro__progreso {
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out-landing) 0.25s;
+}
+
+.cilindro__paso--activo .cilindro__etiqueta,
+.cilindro__paso--activo .cilindro__apoyo,
+.cilindro__paso--activo .cilindro__progreso {
+    opacity: 1;
+}
+
+.cilindro__paso--izquierda {
+    left: 6vw;
+}
+
+.cilindro__paso--derecha {
+    right: 6vw;
+}
+
+/* Resplandor radial del área detrás del teléfono (debajo del canvas, que es transparente) */
+.cilindro__resplandor {
+    position: absolute;
+    top: 50%;
+    width: min(80vh, 56vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--area-hasta) 42%, transparent) 0%,
+        color-mix(in srgb, var(--area-desde) 18%, transparent) 55%,
+        transparent 100%
+    );
+    opacity: 0;
+    translate: -50% -50%;
+    transition: opacity 0.6s var(--ease-out-landing);
+    pointer-events: none;
+}
+
+.cilindro__resplandor--derecha {
+    left: calc(50% + 15vw);
+}
+
+.cilindro__resplandor--izquierda {
+    left: calc(50% - 15vw);
+}
+
+.cilindro__resplandor--activo {
+    opacity: 1;
+}
+
+/* ── Celular / movimiento reducido: banda detrás del teléfono + bloques apilados ── */
+.cilindro__carrusel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-24);
+    padding: var(--space-48) 0;
+    overflow: hidden;
+}
+
+.cilindro__telefono-con-banda {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+
+.cilindro__banda {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* más ancha que la pantalla para que, estrechada, la siga cubriendo */
+    width: calc(100% / var(--compresion-palabra-landing));
+    overflow: hidden;
+    transform: translate(-50%, -50%) scaleX(var(--compresion-palabra-landing));
+}
+
+.cilindro__banda-pista {
+    display: flex;
+    width: max-content;
+    animation: cilindro-banda 26s linear infinite;
+}
+
+.cilindro__banda-pista span {
+    color: var(--recorrido-color-texto);
+    font: var(--font-palabra-landing);
+    letter-spacing: var(--tracking-palabra-landing);
+    white-space: pre;
+}
+
+.cilindro__banda--quieta .cilindro__banda-pista {
+    animation: none;
+}
+
+@keyframes cilindro-banda {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.cilindro__telefono-imagen {
+    position: relative;
+    width: min(260px, 70vw);
+}
+
+.cilindro__chips {
+    max-width: calc(100% - var(--space-32));
+}
+
+.cilindro__apilados {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-48);
+    width: calc(100% - var(--space-32));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cilindro__apilado .cilindro__titulo {
+    font: var(--font-paso-titulo-landing-movil);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cilindro__banda-pista {
+        animation: none;
+    }
+
+    .cilindro__paso--flotante,
+    .cilindro__resplandor {
+        transition: none;
+    }
+}

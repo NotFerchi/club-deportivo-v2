@@ -1,0 +1,129 @@
+/* LandingNav — píldora de vidrio centrada. Solo tokens de src/styles/tokens.css */
+
+.landing-nav {
+    position: fixed;
+    top: var(--space-16);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    padding: 0 var(--space-16);
+    pointer-events: none;
+    transition: top 0.4s var(--ease-out-landing);
+}
+
+.landing-nav--compacta {
+    top: var(--space-10);
+}
+
+.landing-nav__pildora {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+    padding: var(--space-6) var(--space-6) var(--space-6) var(--space-24);
+    background: var(--glass-nav-bg);
+    backdrop-filter: var(--glass-nav-blur);
+    -webkit-backdrop-filter: var(--glass-nav-blur);
+    border: var(--glass-navy-border);
+    border-radius: var(--ui-radius-pill);
+    box-shadow: var(--ui-shadow-lg);
+    pointer-events: auto;
+    transition: gap 0.4s var(--ease-out-landing), padding 0.4s var(--ease-out-landing);
+}
+
+.landing-nav--compacta .landing-nav__pildora {
+    gap: var(--space-12);
+    padding-left: var(--space-16);
+}
+
+/* Logo: el logotipo (símbolo + nombre) se cambia por el símbolo al compactarse.
+   Anchos = 30 px de alto × proporción del viewBox de cada SVG. */
+.landing-nav__logo {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 86px;
+    height: 30px;
+    border-radius: var(--ui-radius-sm);
+    transition: width 0.4s var(--ease-out-landing);
+}
+
+.landing-nav--compacta .landing-nav__logo {
+    width: 45px;
+}
+
+.landing-nav__logotipo,
+.landing-nav__simbolo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 30px;
+    width: auto;
+    transition: opacity 0.3s var(--ease-out-landing);
+}
+
+.landing-nav__simbolo {
+    opacity: 0;
+}
+
+.landing-nav--compacta .landing-nav__logotipo {
+    opacity: 0;
+}
+
+.landing-nav--compacta .landing-nav__simbolo {
+    opacity: 1;
+}
+
+.landing-nav__enlaces {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landing-nav__enlace {
+    display: block;
+    padding: var(--space-8) var(--space-12);
+    border-radius: var(--ui-radius-pill);
+    color: var(--on-photo-text-soft);
+    font: var(--font-label-button);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.landing-nav__enlace:hover {
+    background: var(--on-photo-fill);
+    color: var(--on-photo-text);
+}
+
+.landing-nav__logo:focus-visible,
+.landing-nav__enlace:focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 2px;
+}
+
+/* Celular: logo + "Iniciar sesión"; los enlaces de sección se ocultan */
+@media (max-width: 768px) {
+    .landing-nav__pildora {
+        gap: var(--space-16);
+        padding-left: var(--space-20);
+    }
+
+    .landing-nav__enlaces {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-nav,
+    .landing-nav__pildora,
+    .landing-nav__logo,
+    .landing-nav__logotipo,
+    .landing-nav__simbolo {
+        transition: none;
+    }
+}

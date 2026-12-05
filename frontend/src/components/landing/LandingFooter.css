@@ -1,0 +1,82 @@
+/* LandingFooter — solo tokens */
+
+.landing-footer {
+    position: relative;
+    z-index: 1;
+    background: var(--navy-950);
+    color: var(--on-photo-text-soft);
+}
+
+.landing-footer__marco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-24);
+    width: min(1200px, 100%);
+    margin: 0 auto;
+    padding: var(--space-32) var(--space-24);
+}
+
+.landing-footer__logo {
+    height: 28px;
+    width: auto;
+}
+
+.landing-footer__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-20);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.landing-footer__enlaces a {
+    color: var(--on-photo-text-soft);
+    font: var(--font-label-sm);
+    text-decoration: none;
+}
+
+.landing-footer__enlaces a:hover {
+    color: var(--on-photo-text);
+}
+
+.landing-footer__enlaces a:focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 2px;
+}
+
+.landing-footer__aviso {
+    width: 100%;
+    margin: 0;
+    font: var(--font-caption);
+}
+
+/* Créditos CC BY de los modelos 3D: una línea pequeña que se despliega */
+.landing-footer__creditos {
+    width: 100%;
+    font: var(--font-caption);
+}
+
+.landing-footer__creditos summary {
+    width: fit-content;
+    cursor: pointer;
+}
+
+.landing-footer__creditos summary:focus-visible,
+.landing-footer__creditos a:focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 2px;
+}
+
+.landing-footer__creditos ul {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-8) 0 0;
+    padding-left: var(--space-16);
+}
+
+.landing-footer__creditos a {
+    color: var(--on-photo-text);
+}

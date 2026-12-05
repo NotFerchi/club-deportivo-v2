@@ -1,0 +1,120 @@
+/* PortalVapor — pantalla 2, fondo claro. Solo tokens de src/styles/tokens.css */
+
+.portal {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    /* Sin fondo propio: va sobre el lienzo continuo (fondo/RecorridoContinuo) */
+    color: var(--recorrido-color-texto);
+}
+
+.portal__marco {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-24);
+    width: min(1200px, calc(100% - var(--space-32)));
+    padding: var(--space-48) 0;
+    text-align: center;
+}
+
+/* Reserva el alto del canvas antes de montar el vapor (sin salto de layout) */
+.portal__titulo {
+    width: 100%;
+    min-height: clamp(200px, 26vw, 380px);
+    display: grid;
+    align-items: center;
+}
+
+/* Movimiento reducido: la frase fija, en navy */
+.portal__frase {
+    margin: 0;
+    color: var(--recorrido-color-texto);
+    font: var(--font-display-landing-md);
+    font-weight: 700;
+    letter-spacing: var(--tracking-display-landing);
+    text-wrap: balance;
+}
+
+.portal__bajada {
+    max-width: 52ch;
+    color: var(--recorrido-color-texto-suave);
+    font: var(--font-lead-landing);
+}
+
+/* Objetos asomando por los bordes, con un vaivén lento */
+.portal__objeto {
+    position: absolute;
+    z-index: 0;
+    width: clamp(120px, 16vw, 260px);
+    height: auto;
+    pointer-events: none;
+    animation: portal-flotar 7s ease-in-out infinite;
+}
+
+.portal__objeto--tenis {
+    top: 8%;
+    left: calc(clamp(120px, 16vw, 260px) * -0.35);
+    animation-delay: -1s;
+}
+
+.portal__objeto--raqueta {
+    top: -4%;
+    right: calc(clamp(120px, 16vw, 260px) * -0.3);
+    transform: rotate(18deg);
+    animation-delay: -3s;
+}
+
+.portal__objeto--gallito {
+    bottom: 6%;
+    left: calc(clamp(120px, 16vw, 260px) * -0.25);
+    animation-delay: -5s;
+}
+
+.portal__objeto--balon {
+    right: calc(clamp(120px, 16vw, 260px) * -0.4);
+    bottom: -6%;
+    animation-delay: -2s;
+}
+
+@keyframes portal-flotar {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal__objeto {
+        animation: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .portal__objeto {
+        width: 112px;
+    }
+
+    .portal__objeto--tenis,
+    .portal__objeto--gallito {
+        left: -40px;
+    }
+
+    .portal__objeto--raqueta,
+    .portal__objeto--balon {
+        right: -40px;
+    }
+
+    .portal__titulo {
+        min-height: clamp(150px, 44vw, 220px);
+    }
+}

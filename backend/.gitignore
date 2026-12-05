@@ -1,0 +1,11 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+/src/generated/prisma
+
+# Variables de entorno de cualquier destino (.env.paso7, .env.simulacion, ...): nunca subir.
+# Solo las plantillas (.env.example, .env.simulacion.example) van al repo.
+.env.*
+!.env.example
+!.env.simulacion.example

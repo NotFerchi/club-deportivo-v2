@@ -1,0 +1,113 @@
+/* ImageHero — solo tokens (src/styles/tokens.css)
+   Clases propias ui-image-hero* (U5-05, COORD-03): antes compartía .ui-hero* con HeroCard y, como este
+   archivo se carga después, su `display: flex` rompía la rejilla de HeroCard (título vertical en celular).
+   Lo que ImageHero heredaba de HeroCard por ese choque (padding, sombra, alineación y margen/tracking del
+   título) queda escrito aquí para que se vea igual; solo se quita el punto duplicado de la pastilla. */
+
+.ui-image-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    padding: var(--space-32);
+    overflow: hidden;
+    border-radius: var(--ui-radius-card);
+    background: var(--color-brand-navy);
+    color: var(--on-photo-text);
+    box-shadow: var(--ui-shadow-xl);
+    font-family: var(--font-sans);
+}
+
+.ui-image-hero--lg { min-height: 200px; }
+.ui-image-hero--sm { min-height: 128px; }
+
+.ui-image-hero__photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* velo: deja ver la foto arriba y oscurece abajo, donde va el texto */
+.ui-image-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--scrim-photo-bottom);
+}
+
+.ui-image-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: var(--space-8);
+    min-width: 0;
+    padding: var(--space-24);
+}
+
+.ui-image-hero--sm .ui-image-hero__content {
+    gap: var(--space-6);
+    padding: var(--space-16);
+}
+
+.ui-image-hero__eyebrow,
+.ui-image-hero__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-4) var(--space-12);
+    border: var(--glass-dark-border);
+    border-radius: var(--ui-radius-full);
+    background: var(--glass-dark-bg);
+    -webkit-backdrop-filter: var(--glass-dark-blur);
+    backdrop-filter: var(--glass-dark-blur);
+}
+
+.ui-image-hero__eyebrow {
+    margin-bottom: auto;
+    font: var(--font-overline);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ui-image-hero__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--ui-radius-full);
+    background: var(--color-accent);
+}
+
+.ui-image-hero__meta {
+    font: var(--font-label-sm);
+}
+
+.ui-image-hero__title {
+    margin: var(--space-24) 0 0;
+    font: var(--font-display-section);
+    letter-spacing: var(--tracking-display-section);
+    color: var(--on-photo-text);
+    text-shadow: var(--text-shadow-on-gradient);
+    overflow-wrap: anywhere;
+}
+
+.ui-image-hero--sm .ui-image-hero__title {
+    font: var(--font-heading-h2);
+}
+
+@media (max-width: 1024px) {
+    .ui-image-hero {
+        padding: var(--space-24);
+    }
+
+    .ui-image-hero__title {
+        letter-spacing: var(--tracking-heading-h1);
+    }
+
+    .ui-image-hero--lg .ui-image-hero__title {
+        font: var(--font-heading-h1);
+    }
+}

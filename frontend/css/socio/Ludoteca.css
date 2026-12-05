@@ -1,0 +1,30 @@
+/* ==================== LUDOTECA CSS ==================== */
+
+/* Ludoteca.jsx ya usa solo el kit UI. .form-group se queda porque la usan
+   formularios de admin (todo el CSS se empaqueta junto). */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: var(--ds-navy);
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group textarea {
+    padding: 0.75rem;
+    border: 1px solid var(--ds-border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+.form-group textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
